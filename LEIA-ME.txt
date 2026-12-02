@@ -1,0 +1,25 @@
+============================================================
+  GravadorPro — Gravador de Tela, Áudio & Recorte em Lote
+============================================================
+
+1) PARA TREINAMENTO O DIA INTEIRO NO SEU PC (RECOMENDADO):
+   - Dê dois cliques em "Gravador_Dia_Inteiro.bat".
+   - Uma janela preta será aberta e o navegador abrirá o app com o selo
+     "Dia Inteiro (Disco Direto)".
+   - Não feche a janela preta enquanto grava: o vídeo é salvo direto na
+     pasta "Gravacoes" em tempo real, podendo gravar 8 a 12 horas sem cair!
+
+2) ABA "IMPORTAR & RECORTAR ÁREA" (UM OU VÁRIOS VÍDEOS DE UMA VEZ):
+   - Clique na aba "Importar & Recortar Área".
+   - Importe vários vídeos de uma vez pelo botão "Importar Vídeos do PC"
+     (ou adicione todas as gravações da pasta Gravacoes).
+   - Se o vídeo estiver travando para adiantar (comum em .webm antigo):
+     o app destrava automaticamente ou clique em "Destravar avanço".
+     Você também pode usar os botões -10s / +10s / +30s / +1m e 1x a 4x.
+   - Desenhe a área em cima do vídeo e, se quiser, clique em
+     "Aplicar área em todos" para aplicar o mesmo recorte em toda a fila.
+   - Clique em "Processar Todos" e baixe todos os .mp4 com som e imagem nítida!
+
+3) PARA ENVIAR PELO WHATSAPP PARA UM AMIGO:
+   - Envie "GravadorPro.html" (ou "GravadorPro_WhatsApp.zip") como DOCUMENTO.
+   - Funciona direto no Chrome/Edge sem instalar nada!

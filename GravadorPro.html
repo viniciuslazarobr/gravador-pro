@@ -1,0 +1,4013 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <title>GravadorPro — Gravador de Tela & Áudio HD</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --surface-3: #222e45;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f6fc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 38%),
+                  radial-gradient(circle at top right, rgba(99, 102, 241, 0.12), transparent 36%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .pill.ok {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .pill.warn {
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    /* Alert banners */
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid;
+      font-size: 0.9rem;
+    }
+
+    .banner.show {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .banner.danger {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .banner.warning {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .banner.info {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .banner.ok {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Stage / Preview */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #05080f;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #previewVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      background: #000;
+    }
+
+    #previewVideo.active {
+      display: block;
+    }
+
+    .stage-placeholder {
+      text-align: center;
+      padding: 28px;
+      max-width: 560px;
+    }
+
+    .stage-placeholder .big-icon {
+      font-size: 46px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .stage-placeholder h2 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .stage-placeholder p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .steps-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: left;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 620px) {
+      .steps-mini {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.8rem;
+    }
+
+    .step-box strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .hidden-preview-msg {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .hidden-preview-msg.active {
+      display: flex;
+    }
+
+    /* Live HUD overlay */
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 10px var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+
+    .rec-dot.paused {
+      background: var(--warning);
+      box-shadow: none;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-record {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-record:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-3);
+    }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    /* Stats strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-box strong {
+      font-size: 0.98rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sidebar Settings */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .toggle-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .toggle-info strong {
+      display: block;
+      font-size: 0.88rem;
+    }
+
+    .toggle-info span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: #334155;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--success);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Audio Mixer & VU Meter */
+    .audio-channel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .audio-channel:last-child {
+      margin-bottom: 0;
+    }
+
+    .channel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .channel-head label.title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .range-val {
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      width: 42px;
+      text-align: right;
+    }
+
+    .vu-track {
+      height: 8px;
+      width: 100%;
+      background: #0b1120;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .vu-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #38bdf8 65%, #f59e0b 85%, #ef4444 100%);
+      transition: width 60ms linear;
+    }
+
+    /* Output / Player section */
+    .output-card {
+      display: none;
+      margin-top: 18px;
+    }
+
+    .output-card.show {
+      display: block;
+    }
+
+    #playbackVideo {
+      width: 100%;
+      max-height: 440px;
+      border-radius: 12px;
+      background: #000;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .download-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .download-row input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .recordings-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rec-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 1.12rem;
+      margin-bottom: 12px;
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .guide-step {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.88rem;
+    }
+
+    .guide-step strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    /* Minimalist refinements */
+    .telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .telemetry-bar strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .advanced-box {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .advanced-box summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      user-select: none;
+    }
+
+    .advanced-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .advanced-box summary:hover {
+      color: var(--text);
+    }
+
+    .advanced-box[open] summary {
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .advanced-content {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .divider-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 14px 0 8px;
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.25));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #fff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Video Cropper Stage */
+    .crop-stage-outer {
+      position: relative;
+      width: 100%;
+      min-height: 340px;
+      background: #05080f;
+      border-radius: 12px;
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .crop-stage-outer.has-video {
+      border-style: solid;
+      border-color: var(--border);
+      padding: 0;
+    }
+
+    .crop-stage-inner {
+      position: relative;
+      display: none;
+      max-width: 100%;
+      user-select: none;
+    }
+
+    .crop-stage-inner.active {
+      display: inline-block;
+    }
+
+    #editVideo {
+      display: block;
+      max-width: 100%;
+      max-height: 480px;
+      background: #000;
+    }
+
+    .crop-overlay {
+      position: absolute;
+      inset: 0;
+      cursor: crosshair;
+      overflow: hidden;
+    }
+
+    .crop-selection {
+      position: absolute;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 0 9999px rgba(5, 8, 15, 0.62);
+      cursor: move;
+      display: none;
+    }
+
+    .crop-selection.active {
+      display: block;
+    }
+
+    .crop-handle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #fff;
+      border: 2px solid #0ea5e9;
+      border-radius: 3px;
+    }
+
+    .crop-handle.nw { top: -6px; left: -6px; cursor: nwse-resize; }
+    .crop-handle.ne { top: -6px; right: -6px; cursor: nesw-resize; }
+    .crop-handle.sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+    .crop-handle.se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .player-controls input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .progress-wrap.show {
+      display: block;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #0b1120;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      transition: width 0.15s ease;
+    }
+
+    .seek-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .seek-tools .btn-group {
+      gap: 6px;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .queue-item:hover {
+      background: var(--surface-3);
+    }
+
+    .queue-item.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .queue-item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🎥</div>
+        <div>
+          <h1>GravadorPro</h1>
+          <p>Gravador de Tela & Áudio HD para Treinamentos</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="envBadge" class="pill" style="display:none;"></span>
+        <button id="btnRecovery" class="btn-warning btn-sm" style="display:none;">
+          🛟 Recuperar gravação anterior
+        </button>
+        <button id="btnHelp" class="btn-secondary btn-sm">❓ Como gravar com áudio</button>
+      </div>
+    </header>
+
+    <!-- Dynamic Warnings -->
+    <div id="browserWarning" class="banner danger">
+      <div>
+        <strong>Navegador incompatível detectado.</strong>
+        Para gravar tela e áudio do sistema, abra este arquivo no <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong>.
+      </div>
+    </div>
+
+    <div id="audioMissingWarning" class="banner warning">
+      <div>
+        <strong>⚠️ Áudio do treinamento não detectado!</strong>
+        Marque <em>"Compartilhar também o áudio da guia / do sistema"</em> na janela do navegador.
+      </div>
+      <button id="btnReselectAudio" class="btn-warning btn-sm">🔄 Selecionar novamente</button>
+    </div>
+
+    <div id="statusBanner" class="banner info">
+      <span id="statusBannerText"></span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-nav">
+      <button id="btnTabRecorder" class="tab-btn active" type="button">🎥 Gravar Tela</button>
+      <button id="btnTabEditor" class="tab-btn" type="button">✂️ Importar & Recortar Área</button>
+    </nav>
+
+    <!-- TAB 1: Recorder -->
+    <div id="tabRecorder" class="tab-panel active">
+    <main class="main-grid">
+      <!-- Left: Preview, Controls & Playback -->
+      <section>
+        <div class="card">
+          <div class="stage-wrap">
+            <video id="previewVideo" autoplay playsinline muted></video>
+
+            <div id="stagePlaceholder" class="stage-placeholder">
+              <span class="big-icon">🎬</span>
+              <h2>Pronto para gravar em Alta Definição</h2>
+              <p style="margin-bottom:0;">
+                Clique em <strong>Iniciar Gravação</strong>, escolha a guia ou tela inteira e marque <em>"Compartilhar áudio"</em>.
+              </p>
+            </div>
+
+            <div id="hiddenPreviewMsg" class="hidden-preview-msg">
+              <div style="font-size: 2rem;">⚡</div>
+              <strong>Prévia oculta para economizar CPU</strong>
+              <span>A gravação continua normalmente.</span>
+            </div>
+
+            <div id="hudTop" class="hud-top" style="display:none;">
+              <div class="hud-badge">
+                <span id="recDot" class="rec-dot" style="display:none;"></span>
+                <span id="hudState">PRÉVIA</span>
+                <span id="hudTimer">00:00:00</span>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <div id="hudRes" class="hud-badge">-- × --</div>
+                <div id="hudAudioStatus" class="hud-badge">🔇 Sem áudio</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="controls-bar">
+            <div class="btn-group">
+              <button id="btnStart" class="btn-record">⏺️ Iniciar Gravação</button>
+              <button id="btnPreview" class="btn-secondary">🔍 Testar antes</button>
+              <button id="btnPause" class="btn-warning" style="display:none;">⏸️ Pausar</button>
+              <button id="btnStop" class="btn-primary" style="display:none;">⏹️ Parar e Salvar</button>
+            </div>
+            <div class="btn-group">
+              <button id="btnTogglePreview" class="btn-secondary btn-sm" style="display:none;" disabled>👁️ Ocultar prévia</button>
+              <button id="btnCancelPreview" class="btn-secondary btn-sm" style="display:none;">✖ Encerrar prévia</button>
+            </div>
+          </div>
+
+          <!-- Minimal Inline Telemetry -->
+          <div class="telemetry-bar">
+            <span>⏱️ <strong id="statTime">00:00:00</strong></span>
+            <span>💾 <strong id="statSize">0 MB</strong></span>
+            <span>🖥️ <strong id="statRes">Aguardando</strong></span>
+            <span>🎞️ <strong id="statCodec">Automático</strong></span>
+          </div>
+        </div>
+
+        <!-- Output & Playback Card -->
+        <div id="outputCard" class="card output-card">
+          <div class="card-header">
+            <div class="card-title">✅ Gravação Pronta</div>
+            <span id="outputMeta" class="pill ok"></span>
+          </div>
+
+          <video id="playbackVideo" controls playsinline></video>
+
+          <div class="seek-tools" style="margin-bottom:12px; margin-top:0;">
+            <div class="btn-group">
+              <button class="btn-secondary btn-sm rec-jump-btn" data-jump="-10" type="button">⏪ -10s</button>
+              <button class="btn-secondary btn-sm rec-jump-btn" data-jump="10" type="button">⏩ +10s</button>
+              <button class="btn-secondary btn-sm rec-jump-btn" data-jump="30" type="button">⏩ +30s</button>
+              <button class="btn-secondary btn-sm rec-jump-btn" data-jump="60" type="button">⏩ +1m</button>
+            </div>
+            <select id="selRecSpeed" style="width:auto; padding:5px 8px; font-size:0.8rem;">
+              <option value="1" selected>1x Normal</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x Rápido</option>
+              <option value="3">3x</option>
+            </select>
+          </div>
+
+          <div class="download-row">
+            <input id="filenameInput" type="text" value="" placeholder="Nome do arquivo" />
+            <button id="btnDownload" class="btn-success">⬇️ Baixar Vídeo</button>
+            <button id="btnSendToEditor" class="btn-secondary">✂️ Recortar Área</button>
+            <button id="btnNewRec" class="btn-secondary">🔄 Nova Gravação</button>
+          </div>
+
+          <div id="recordingsList" class="recordings-list"></div>
+        </div>
+      </section>
+
+      <!-- Right: Clean Controls + Collapsible Advanced -->
+      <aside class="sidebar">
+        <div class="card">
+          <div class="divider-label" style="margin-top:0;">Áudio</div>
+
+          <div class="audio-channel">
+            <div class="channel-head" style="margin-bottom:6px;">
+              <label class="title">
+                <input id="chkSystemAudio" type="checkbox" checked />
+                🔊 Áudio do Treinamento
+              </label>
+              <span id="sysBadge" class="muted">Pronto</span>
+            </div>
+            <div class="vu-track"><div id="vuSys" class="vu-fill"></div></div>
+          </div>
+
+          <div class="audio-channel">
+            <div class="channel-head" style="margin-bottom:6px;">
+              <label class="title">
+                <input id="chkMicAudio" type="checkbox" />
+                🎤 Meu Microfone
+              </label>
+              <span id="micBadge" class="muted">Desligado</span>
+            </div>
+            <div id="micDeviceWrap" class="field" style="display:none; margin:8px 0;">
+              <select id="selMicDevice"></select>
+            </div>
+            <div class="vu-track"><div id="vuMic" class="vu-fill"></div></div>
+          </div>
+
+          <div class="divider-label">Vídeo</div>
+
+          <div class="two-col">
+            <div class="field">
+              <label>Resolução</label>
+              <select id="selResolution">
+                <option value="native" selected>Nativa / Até 4K (Mais nítida)</option>
+                <option value="1080">Full HD (1080p)</option>
+                <option value="720">HD (720p)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Quadros (FPS)</label>
+              <select id="selFps">
+                <option value="60">60 FPS</option>
+                <option value="30" selected>30 FPS (Ideal)</option>
+                <option value="24">24 FPS</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Collapsible Advanced Settings -->
+          <details class="advanced-box">
+            <summary>
+              <span>⚙️ Configurações avançadas</span>
+              <span class="muted">▾</span>
+            </summary>
+
+            <div class="advanced-content">
+              <div class="range-row" style="margin:0;">
+                <span class="muted" style="width:92px;">Vol. Sistema</span>
+                <input id="rngSysVol" type="range" min="0" max="200" value="100" />
+                <span id="lblSysVol" class="range-val">100%</span>
+              </div>
+
+              <div class="range-row" style="margin:0;">
+                <span class="muted" style="width:92px;">Vol. Microfone</span>
+                <input id="rngMicVol" type="range" min="0" max="200" value="100" />
+                <span id="lblMicVol" class="range-val">100%</span>
+              </div>
+
+              <div class="two-col">
+                <div class="field">
+                  <label>Bitrate Vídeo</label>
+                  <select id="selBitrate">
+                    <option value="16000000">Ultra (16 Mbps)</option>
+                    <option value="8000000">Alta (8 Mbps)</option>
+                    <option value="4000000" selected>Ideal Dia Inteiro (4 Mbps)</option>
+                    <option value="2500000">Compacta (2.5 Mbps)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Bitrate Áudio</label>
+                  <select id="selAudioBitrate">
+                    <option value="256000">256 kbps</option>
+                    <option value="192000" selected>192 kbps (Ótima)</option>
+                    <option value="128000">128 kbps</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Formato de Saída</label>
+                <select id="selFormat"></select>
+              </div>
+
+              <div class="field">
+                <label>Otimização da Imagem</label>
+                <select id="selContentHint">
+                  <option value="detail" selected>Texto e Slides Nítidos (Recomendado)</option>
+                  <option value="motion">Vídeo em Movimento / Câmera</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Dividir aulas longas automaticamente</label>
+                <select id="selAutoSplit">
+                  <option value="0" selected>Desativado (arquivo único)</option>
+                  <option value="25">A cada 25 min / 600 MB (Seguro no navegador)</option>
+                  <option value="45">A cada 45 min</option>
+                  <option value="60">A cada 60 min</option>
+                </select>
+              </div>
+
+              <div class="toggle-row" style="margin-bottom:0;">
+                <div class="toggle-info">
+                  <strong>Nivelador Inteligente</strong>
+                  <span>Equilibra vozes quando usar microfone</span>
+                </div>
+                <label class="switch">
+                  <input id="chkCompressor" type="checkbox" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row" style="margin-bottom:0;">
+                <div class="toggle-info">
+                  <strong>Filtro de Ruído (Mic)</strong>
+                  <span>Reduz chiado e eco ambiente</span>
+                </div>
+                <label class="switch">
+                  <input id="chkMicFilter" type="checkbox" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row" id="diskStreamRow" style="display:none; margin-bottom:0;">
+                <div class="toggle-info">
+                  <strong>Gravar direto no disco</strong>
+                  <span>Sem limite de duração (via localhost)</span>
+                </div>
+                <label class="switch">
+                  <input id="chkDirectDisk" type="checkbox" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row" style="margin-bottom:0;">
+                <div class="toggle-info">
+                  <strong>Ocultar prévia ao gravar</strong>
+                  <span>Deixa o PC mais leve</span>
+                </div>
+                <label class="switch">
+                  <input id="chkHidePreviewOnRec" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </main>
+    </div><!-- /tabRecorder -->
+
+    <!-- TAB 2: Video Area Crop & Trim Editor -->
+    <div id="tabEditor" class="tab-panel">
+      <main class="main-grid">
+        <!-- Left: Video & Interactive Area Selection -->
+        <section>
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;">
+              <div class="card-title">✂️ Selecione a Área e o Trecho dos Vídeos</div>
+              <div class="btn-group">
+                <input id="editFileInput" type="file" accept="video/*" multiple style="display:none;" />
+                <button id="btnPickVideoFile" class="btn-primary btn-sm" type="button">📂 Importar Vídeos do PC</button>
+              </div>
+            </div>
+
+            <!-- Server recordings quick-load (only shown in Server Mode) -->
+            <div id="serverRecLoader" style="display:none; gap:8px; margin-bottom:12px; align-items:center; flex-wrap:wrap;">
+              <select id="selServerRec" style="flex:1; min-width:200px;"></select>
+              <button id="btnLoadServerRec" class="btn-secondary btn-sm" type="button">➕ Adicionar à fila</button>
+              <button id="btnAddAllServerRec" class="btn-secondary btn-sm" type="button">➕ Todos</button>
+              <button id="btnRefreshServerRec" class="btn-secondary btn-sm" type="button" title="Atualizar lista">↻</button>
+            </div>
+
+            <div id="cropStageOuter" class="crop-stage-outer">
+              <div id="editPlaceholder" class="stage-placeholder">
+                <span class="big-icon">🎞️</span>
+                <h2>Importe um ou vários vídeos de uma vez</h2>
+                <p style="margin-bottom:14px;">
+                  Marque a área exata da tela que quer manter (pode aplicar a mesma área para todos) e processe todos juntos com imagem nítida e áudio original.
+                </p>
+                <button id="btnPickVideoEmpty" class="btn-primary" type="button">📂 Escolher Vídeos (.mp4 / .webm)</button>
+              </div>
+
+              <div id="cropStageInner" class="crop-stage-inner">
+                <video id="editVideo" playsinline preload="metadata"></video>
+                <div id="cropOverlay" class="crop-overlay" title="Clique e arraste para selecionar a área desejada">
+                  <div id="cropSelection" class="crop-selection">
+                    <div class="crop-handle nw" data-handle="nw"></div>
+                    <div class="crop-handle ne" data-handle="ne"></div>
+                    <div class="crop-handle sw" data-handle="sw"></div>
+                    <div class="crop-handle se" data-handle="se"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Playback Bar below video so dragging on video never interferes -->
+            <div id="editPlayerControls" class="player-controls" style="display:none;">
+              <button id="btnEditPlay" class="btn-secondary btn-sm" type="button">▶️</button>
+              <input id="editSeekRange" type="range" min="0" max="1000" value="0" />
+              <span id="editTimeLabel" class="muted" style="font-variant-numeric:tabular-nums;">00:00:00 / 00:00:00</span>
+              <button id="btnEditMute" class="btn-secondary btn-sm" type="button">🔊</button>
+            </div>
+
+            <!-- Quick Jump & Speed + Seek Unlock Controls -->
+            <div id="editSeekTools" class="seek-tools" style="display:none;">
+              <div class="btn-group">
+                <button class="btn-secondary btn-sm edit-jump-btn" data-jump="-10" type="button">⏪ -10s</button>
+                <button class="btn-secondary btn-sm edit-jump-btn" data-jump="10" type="button">⏩ +10s</button>
+                <button class="btn-secondary btn-sm edit-jump-btn" data-jump="30" type="button">⏩ +30s</button>
+                <button class="btn-secondary btn-sm edit-jump-btn" data-jump="60" type="button">⏩ +1m</button>
+              </div>
+              <div class="btn-group">
+                <select id="selEditSpeed" style="width:auto; padding:5px 8px; font-size:0.8rem;">
+                  <option value="1" selected>1x Normal</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2x Rápido</option>
+                  <option value="3">3x</option>
+                  <option value="4">4x</option>
+                </select>
+                <button id="btnFixSeek" class="btn-warning btn-sm" type="button" title="Corrige vídeos .webm que travam ao adiantar">🔓 Destravar avanço</button>
+              </div>
+            </div>
+
+            <div class="telemetry-bar" id="editInfoBar" style="display:none;">
+              <span>📐 Vídeo: <strong id="editOrigDim">-- × --</strong></span>
+              <span>✂️ Área marcada: <strong id="editCropDim">Vídeo inteiro</strong></span>
+            </div>
+          </div>
+
+          <!-- Edited Output Card -->
+          <div id="editOutputCard" class="card output-card">
+            <div class="card-header">
+              <div class="card-title">✅ Vídeos Recortados Prontos</div>
+              <span id="editOutputMeta" class="pill ok"></span>
+            </div>
+            <video id="editResultVideo" controls playsinline style="width:100%; max-height:420px; border-radius:12px; background:#000; margin-bottom:12px;"></video>
+            <div class="download-row">
+              <input id="editFilenameInput" type="text" value="" placeholder="Nome do recorte" />
+              <button id="btnDownloadEdited" class="btn-success" type="button">⬇️ Baixar Este</button>
+              <button id="btnDownloadAllEdited" class="btn-primary" type="button" style="display:none;">⬇️ Baixar Todos</button>
+            </div>
+            <div id="editBatchResults" class="recordings-list"></div>
+          </div>
+        </section>
+
+        <!-- Right: Queue, Crop & Trim Controls -->
+        <aside class="sidebar">
+          <div class="card">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="card-title" style="font-size:0.9rem;">📋 Fila de Vídeos (<span id="editQueueCount">0</span>)</div>
+              <button id="btnClearQueue" class="btn-secondary btn-sm" type="button" style="display:none;">Limpar</button>
+            </div>
+            <div id="editQueueList" class="queue-list">
+              <div class="muted">Nenhum vídeo adicionado ainda.</div>
+            </div>
+
+            <div class="divider-label">1. Área do Monitor</div>
+            <p class="muted" style="margin-bottom:10px;">
+              Arraste sobre o vídeo para marcar o que manter.
+            </p>
+            <div class="btn-group" style="margin-bottom:10px;">
+              <button id="btnResetCrop" class="btn-secondary btn-sm" type="button" disabled>↺ Vídeo inteiro</button>
+              <button id="btnApplyCropAll" class="btn-secondary btn-sm" type="button" disabled>📐 Aplicar área em todos</button>
+            </div>
+
+            <div class="divider-label">2. Trecho do Vídeo Atual (Opcional)</div>
+            <div class="field">
+              <label>
+                Início
+                <button id="btnMarkStart" class="btn-secondary btn-sm" type="button" disabled>📍 Usar tempo atual</button>
+              </label>
+              <input id="editStartInput" type="text" value="00:00:00" placeholder="00:00:00" />
+            </div>
+
+            <div class="field">
+              <label>
+                Fim
+                <button id="btnMarkEnd" class="btn-secondary btn-sm" type="button" disabled>📍 Usar tempo atual</button>
+              </label>
+              <input id="editEndInput" type="text" value="00:00:00" placeholder="00:00:00" />
+            </div>
+
+            <div class="muted" id="editTrimSummary" style="margin-bottom:14px;">Importe um ou mais vídeos para começar.</div>
+
+            <button id="btnExportCrop" class="btn-primary" style="width:100%;" type="button" disabled>
+              🎬 Processar Vídeos (com Áudio)
+            </button>
+
+            <div id="editProgressWrap" class="progress-wrap">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong id="editProgressLabel" style="font-size:0.86rem;">Processando...</strong>
+                <span id="editProgressPct" class="muted">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="editProgressBar" class="progress-fill"></div>
+              </div>
+              <button id="btnCancelExport" class="btn-secondary btn-sm" type="button" style="width:100%;">✖ Cancelar</button>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div><!-- /tabEditor -->
+  </div>
+
+  <!-- No Audio Guardrail Modal -->
+  <div id="noAudioModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header" style="margin-bottom:12px;">
+        <h2>⚠️ O áudio do treinamento NÃO veio junto!</h2>
+      </div>
+      <div class="guide-list">
+        <div class="guide-step">
+          <strong>Por que isso aconteceu?</strong>
+          Na janela de seleção do navegador, o Windows só envia o som se você marcar a opção de áudio:
+          <ul style="margin:8px 0 0 18px; line-height:1.6;">
+            <li><strong>Guia do Chrome / Edge:</strong> ligue a chave <em>"Compartilhar também o áudio da guia"</em>.</li>
+            <li><strong>Tela inteira:</strong> marque a caixinha <em>"Compartilhar também o áudio do sistema"</em> no canto inferior esquerdo.</li>
+            <li><strong>⚠️ Atenção:</strong> a aba <em>"Janela"</em> no Windows <strong>não</strong> captura áudio! Use <em>"Guia"</em> ou <em>"Tela inteira"</em>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="btn-group" style="justify-content:flex-end;">
+        <button id="btnForceSilentRec" class="btn-secondary">Gravar mesmo assim (sem som)</button>
+        <button id="btnRetryWithAudio" class="btn-primary">🔄 Escolher Tela Novamente (Com Áudio)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header" style="margin-bottom:14px;">
+        <h2>📘 Guia Rápido — Como gravar com o áudio perfeito</h2>
+        <button id="btnCloseHelp" class="btn-secondary btn-sm">Fechar</button>
+      </div>
+      <div class="guide-list">
+        <div class="guide-step">
+          <strong>1. Treinamento no navegador (YouTube, Meet, Hotmart, Zoom Web...)</strong>
+          Ao clicar em <em>Iniciar Gravação</em>, escolha a aba <strong>"Guia do Chrome / Edge"</strong>, clique na guia do treinamento e confirme que a chave <strong>"Compartilhar também o áudio da guia"</strong> está ligada.
+        </div>
+        <div class="guide-step">
+          <strong>2. Treinamento em aplicativo (Zoom Desktop, Microsoft Teams, Discord...)</strong>
+          Escolha a aba <strong>"Tela inteira"</strong> e marque a caixinha <strong>"Compartilhar também o áudio do sistema"</strong> no rodapé da janela de seleção.
+        </div>
+        <div class="guide-step">
+          <strong>3. Teste antes da aula começar!</strong>
+          Clique em <strong>"🔍 Testar Tela e Áudio"</strong>. Dê play em qualquer som do treinamento e veja se a barrinha verde <strong>🔊 Áudio do Treinamento</strong> se mexe. Se mexer, está 100% garantido!
+        </div>
+        <div class="guide-step">
+          <strong>4. Precisa falar no treinamento?</strong>
+          Ligue <strong>"🎤 Meu Microfone"</strong> para gravar a sua voz junto com o som do palestrante. Se você só vai assistir, deixe o microfone desligado para evitar ruídos do ambiente.
+        </div>
+        <div class="guide-step">
+          <strong>5. Como enviar este app pelo WhatsApp para um amigo?</strong>
+          Basta enviar este próprio arquivo <code>GravadorPro.html</code> como <strong>Documento</strong> no WhatsApp. Seu amigo só precisa baixar e dar dois cliques para abrir no Chrome ou Edge — não precisa instalar nada!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ---------- DOM Elements ----------
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        envBadge: $('envBadge'),
+        btnRecovery: $('btnRecovery'),
+        btnHelp: $('btnHelp'),
+        helpModal: $('helpModal'),
+        btnCloseHelp: $('btnCloseHelp'),
+        noAudioModal: $('noAudioModal'),
+        btnRetryWithAudio: $('btnRetryWithAudio'),
+        btnForceSilentRec: $('btnForceSilentRec'),
+        browserWarning: $('browserWarning'),
+        audioMissingWarning: $('audioMissingWarning'),
+        btnReselectAudio: $('btnReselectAudio'),
+        statusBanner: $('statusBanner'),
+        statusBannerText: $('statusBannerText'),
+
+        previewVideo: $('previewVideo'),
+        stagePlaceholder: $('stagePlaceholder'),
+        hiddenPreviewMsg: $('hiddenPreviewMsg'),
+        hudTop: $('hudTop'),
+        recDot: $('recDot'),
+        hudState: $('hudState'),
+        hudTimer: $('hudTimer'),
+        hudRes: $('hudRes'),
+        hudAudioStatus: $('hudAudioStatus'),
+
+        btnTogglePreview: $('btnTogglePreview'),
+        btnPreview: $('btnPreview'),
+        btnStart: $('btnStart'),
+        btnPause: $('btnPause'),
+        btnStop: $('btnStop'),
+        btnCancelPreview: $('btnCancelPreview'),
+
+        statTime: $('statTime'),
+        statSize: $('statSize'),
+        statRes: $('statRes'),
+        statCodec: $('statCodec'),
+
+        outputCard: $('outputCard'),
+        outputMeta: $('outputMeta'),
+        playbackVideo: $('playbackVideo'),
+        selRecSpeed: $('selRecSpeed'),
+        filenameInput: $('filenameInput'),
+        btnDownload: $('btnDownload'),
+        btnNewRec: $('btnNewRec'),
+        recordingsList: $('recordingsList'),
+
+        chkSystemAudio: $('chkSystemAudio'),
+        sysBadge: $('sysBadge'),
+        rngSysVol: $('rngSysVol'),
+        lblSysVol: $('lblSysVol'),
+        vuSys: $('vuSys'),
+
+        chkMicAudio: $('chkMicAudio'),
+        micBadge: $('micBadge'),
+        micDeviceWrap: $('micDeviceWrap'),
+        selMicDevice: $('selMicDevice'),
+        rngMicVol: $('rngMicVol'),
+        lblMicVol: $('lblMicVol'),
+        vuMic: $('vuMic'),
+
+        chkCompressor: $('chkCompressor'),
+        chkMicFilter: $('chkMicFilter'),
+
+        selResolution: $('selResolution'),
+        selFps: $('selFps'),
+        selBitrate: $('selBitrate'),
+        selAudioBitrate: $('selAudioBitrate'),
+        selFormat: $('selFormat'),
+        selContentHint: $('selContentHint'),
+        selAutoSplit: $('selAutoSplit'),
+        diskStreamRow: $('diskStreamRow'),
+        chkDirectDisk: $('chkDirectDisk'),
+        chkHidePreviewOnRec: $('chkHidePreviewOnRec'),
+
+        btnTabRecorder: $('btnTabRecorder'),
+        btnTabEditor: $('btnTabEditor'),
+        tabRecorder: $('tabRecorder'),
+        tabEditor: $('tabEditor'),
+        btnSendToEditor: $('btnSendToEditor'),
+
+        editFileInput: $('editFileInput'),
+        btnPickVideoFile: $('btnPickVideoFile'),
+        btnPickVideoEmpty: $('btnPickVideoEmpty'),
+        serverRecLoader: $('serverRecLoader'),
+        selServerRec: $('selServerRec'),
+        btnLoadServerRec: $('btnLoadServerRec'),
+        btnAddAllServerRec: $('btnAddAllServerRec'),
+        btnRefreshServerRec: $('btnRefreshServerRec'),
+        cropStageOuter: $('cropStageOuter'),
+        editPlaceholder: $('editPlaceholder'),
+        cropStageInner: $('cropStageInner'),
+        editVideo: $('editVideo'),
+        cropOverlay: $('cropOverlay'),
+        cropSelection: $('cropSelection'),
+        editPlayerControls: $('editPlayerControls'),
+        btnEditPlay: $('btnEditPlay'),
+        editSeekRange: $('editSeekRange'),
+        editTimeLabel: $('editTimeLabel'),
+        btnEditMute: $('btnEditMute'),
+        editSeekTools: $('editSeekTools'),
+        selEditSpeed: $('selEditSpeed'),
+        btnFixSeek: $('btnFixSeek'),
+        editInfoBar: $('editInfoBar'),
+        editOrigDim: $('editOrigDim'),
+        editCropDim: $('editCropDim'),
+        editQueueCount: $('editQueueCount'),
+        btnClearQueue: $('btnClearQueue'),
+        editQueueList: $('editQueueList'),
+        btnResetCrop: $('btnResetCrop'),
+        btnApplyCropAll: $('btnApplyCropAll'),
+        btnMarkStart: $('btnMarkStart'),
+        btnMarkEnd: $('btnMarkEnd'),
+        editStartInput: $('editStartInput'),
+        editEndInput: $('editEndInput'),
+        editTrimSummary: $('editTrimSummary'),
+        btnExportCrop: $('btnExportCrop'),
+        editProgressWrap: $('editProgressWrap'),
+        editProgressLabel: $('editProgressLabel'),
+        editProgressPct: $('editProgressPct'),
+        editProgressBar: $('editProgressBar'),
+        btnCancelExport: $('btnCancelExport'),
+        editOutputCard: $('editOutputCard'),
+        editOutputMeta: $('editOutputMeta'),
+        editResultVideo: $('editResultVideo'),
+        editFilenameInput: $('editFilenameInput'),
+        btnDownloadEdited: $('btnDownloadEdited'),
+        btnDownloadAllEdited: $('btnDownloadAllEdited'),
+        editBatchResults: $('editBatchResults')
+      };
+
+      // ---------- Application State ----------
+      const state = {
+        displayStream: null,
+        micStream: null,
+        combinedStream: null,
+        audioCtx: null,
+        sysGain: null,
+        micGain: null,
+        sysAnalyser: null,
+        micAnalyser: null,
+        audioDest: null,
+        vuRafId: null,
+
+        recorder: null,
+        isRecording: false,
+        isPaused: false,
+        previewHidden: false,
+
+        chunks: [],
+        recordedBytes: 0,
+        partIndex: 1,
+        partStartElapsedMs: 0,
+        segmentStartMs: 0,
+
+        startTimestamp: 0,
+        accumulatedMs: 0,
+        timerInterval: null,
+
+        fileWritable: null,
+        usingDirectDisk: false,
+        serverMode: false,
+        serverFfmpeg: false,
+        serverSessionId: null,
+        serverSavePath: '',
+        lastIsServerUrl: false,
+        wakeLock: null,
+        writeQueue: Promise.resolve(),
+        currentMime: '',
+        currentExt: 'webm',
+
+        lastBlobUrl: null,
+        lastBlob: null,
+        recordedHasAudio: false,
+        recordings: [],
+        supportedFormats: [],
+
+        editQueue: [],
+        editActiveId: null,
+        editSeqId: 1,
+        editCropNorm: null,
+        editExporting: false,
+        editCancelRequested: false,
+        editFixingSeek: false,
+        editAudioCtx: null,
+        editMediaSource: null,
+        editPreviewGain: null,
+        editExportDest: null,
+        editMuted: false,
+        editOutputUrl: null,
+        editOutputIsServer: false,
+        editOutputExt: 'mp4',
+        editRecorder: null,
+        editXhr: null,
+
+        db: null
+      };
+
+      const DB_NAME = 'GravadorProRecoveryDB';
+      const DB_STORE = 'chunks';
+
+      // ---------- Utility Functions ----------
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return '0 MB';
+        const mb = bytes / (1024 * 1024);
+        if (mb >= 1024) return `${(mb / 1024).toFixed(2)} GB`;
+        return `${mb.toFixed(1)} MB`;
+      }
+
+      function makeTimestampName(ext, part = null) {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const time = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+        const suffix = part ? `_Parte${part}` : '';
+        return `Treinamento_${date}_${time}${suffix}.${ext}`;
+      }
+
+      function showStatus(msg, type = 'info') {
+        els.statusBanner.className = `banner ${type} show`;
+        els.statusBannerText.textContent = msg;
+      }
+
+      function hideStatus() {
+        els.statusBanner.className = 'banner';
+      }
+
+      // Patch WebM EBML Info Duration so saved WebM videos can be scrubbed/advanced immediately
+      async function patchWebmDurationBlob(blob, durationMs) {
+        if (!blob || !durationMs || durationMs <= 0) return blob;
+        if (blob.type && !blob.type.includes('webm')) return blob;
+        try {
+          const headSize = Math.min(blob.size, 65536);
+          const head = new Uint8Array(await blob.slice(0, headSize).arrayBuffer());
+          let infoIdx = -1;
+          for (let i = 0; i <= head.length - 6; i++) {
+            if (head[i] === 0x15 && head[i + 1] === 0x49 && head[i + 2] === 0xa9 && head[i + 3] === 0x66) {
+              infoIdx = i;
+              break;
+            }
+          }
+          if (infoIdx === -1) return blob;
+          const sizeByte = head[infoIdx + 4];
+          if ((sizeByte & 0x80) === 0) return blob; // multi-byte VINT unexpected for small Info
+          const infoLen = sizeByte & 0x7f;
+          if (infoLen + 11 > 126 || infoIdx + 5 + infoLen > head.length) return blob;
+
+          // Skip if Duration (0x44 0x89) already exists inside Info
+          for (let j = infoIdx + 5; j < infoIdx + 5 + infoLen - 1; j++) {
+            if (head[j] === 0x44 && head[j + 1] === 0x89) return blob;
+          }
+
+          const durElem = new Uint8Array(11);
+          durElem[0] = 0x44;
+          durElem[1] = 0x89;
+          durElem[2] = 0x88;
+          new DataView(durElem.buffer).setFloat64(3, durationMs, false);
+
+          const newInfoLenByte = new Uint8Array([0x80 | (infoLen + 11)]);
+          const parts = [
+            head.slice(0, infoIdx + 4),
+            newInfoLenByte,
+            durElem,
+            head.slice(infoIdx + 5)
+          ];
+          if (blob.size > headSize) {
+            parts.push(blob.slice(headSize));
+          }
+          return new Blob(parts, { type: blob.type || 'video/webm' });
+        } catch {
+          return blob;
+        }
+      }
+
+      // ---------- IndexedDB Crash Recovery ----------
+      function openRecoveryDB() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) return resolve(null);
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(DB_STORE)) {
+                db.createObjectStore(DB_STORE, { autoIncrement: true });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      function clearRecoveryDB() {
+        if (!state.db) return Promise.resolve();
+        return new Promise((resolve) => {
+          try {
+            const tx = state.db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch {
+            resolve();
+          }
+        });
+      }
+
+      function appendRecoveryChunk(blob, mime) {
+        if (!state.db) return;
+        try {
+          const tx = state.db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).add({ blob, mime });
+        } catch {
+          // Ignore quota or private-mode errors gracefully
+        }
+      }
+
+      function getRecoveryChunks() {
+        if (!state.db) return Promise.resolve([]);
+        return new Promise((resolve) => {
+          try {
+            const tx = state.db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          } catch {
+            resolve([]);
+          }
+        });
+      }
+
+      // ---------- Browser & Codec Capabilities ----------
+      function detectSupportedFormats() {
+        const candidates = [
+          {
+            id: 'webm_vp9',
+            label: 'WebM (VP9 + Opus) — Melhor áudio e nitidez (Recomendado)',
+            mime: 'video/webm;codecs=vp9,opus',
+            ext: 'webm'
+          },
+          {
+            id: 'webm_h264',
+            label: 'WebM (H.264 + Opus) — Leve e rápido',
+            mime: 'video/webm;codecs=h264,opus',
+            ext: 'webm'
+          },
+          {
+            id: 'mp4_h264',
+            label: 'MP4 (H.264 + AAC) — Para WhatsApp/Celular',
+            mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+            ext: 'mp4'
+          },
+          {
+            id: 'webm_vp8',
+            label: 'WebM (VP8 + Opus) — Padrão universal',
+            mime: 'video/webm;codecs=vp8,opus',
+            ext: 'webm'
+          }
+        ];
+
+        const supported = [];
+        if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
+          for (const item of candidates) {
+            if (MediaRecorder.isTypeSupported(item.mime)) {
+              supported.push(item);
+            }
+          }
+        }
+        if (supported.length === 0) {
+          supported.push({
+            id: 'fallback',
+            label: 'Padrão do Navegador (WebM)',
+            mime: 'video/webm',
+            ext: 'webm'
+          });
+        }
+
+        state.supportedFormats = supported;
+        els.selFormat.innerHTML = '';
+
+        const autoOpt = document.createElement('option');
+        autoOpt.value = 'auto';
+        autoOpt.textContent = `Automático (${supported[0].ext.toUpperCase()} recomendado)`;
+        els.selFormat.appendChild(autoOpt);
+
+        for (const fmt of supported) {
+          const opt = document.createElement('option');
+          opt.value = fmt.mime;
+          opt.textContent = fmt.label;
+          els.selFormat.appendChild(opt);
+        }
+      }
+
+      function getSelectedFormat() {
+        const val = els.selFormat.value;
+        if (val === 'auto') {
+          // Prefer WebM VP9 for crisp text if MP4 isn't explicitly chosen, or MP4 if first supported
+          return state.supportedFormats[0];
+        }
+        return state.supportedFormats.find((f) => f.mime === val) || state.supportedFormats[0];
+      }
+
+      async function populateMicrophones() {
+        if (!navigator.mediaDevices?.enumerateDevices) return;
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const mics = devices.filter((d) => d.kind === 'audioinput');
+          const prev = els.selMicDevice.value;
+          els.selMicDevice.innerHTML = '';
+
+          if (mics.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'Nenhum microfone encontrado';
+            els.selMicDevice.appendChild(opt);
+            return;
+          }
+
+          mics.forEach((mic, idx) => {
+            const opt = document.createElement('option');
+            opt.value = mic.deviceId;
+            opt.textContent = mic.label || `Microfone ${idx + 1}`;
+            els.selMicDevice.appendChild(opt);
+          });
+
+          if (prev && mics.some((m) => m.deviceId === prev)) {
+            els.selMicDevice.value = prev;
+          }
+        } catch {
+          // Device labels may stay hidden until permission granted
+        }
+      }
+
+      // ---------- Audio Engine (Web Audio API) ----------
+      function startVuLoop() {
+        cancelAnimationFrame(state.vuRafId);
+        const sysBuf = new Uint8Array(128);
+        const micBuf = new Uint8Array(128);
+
+        function computeLevel(analyser, buf) {
+          if (!analyser) return 0;
+          analyser.getByteTimeDomainData(buf);
+          let sumSq = 0;
+          for (let i = 0; i < buf.length; i++) {
+            const norm = (buf[i] - 128) / 128;
+            sumSq += norm * norm;
+          }
+          const rms = Math.sqrt(sumSq / buf.length);
+          return Math.min(100, Math.round(rms * 280));
+        }
+
+        function tick() {
+          els.vuSys.style.width = `${computeLevel(state.sysAnalyser, sysBuf)}%`;
+          els.vuMic.style.width = `${computeLevel(state.micAnalyser, micBuf)}%`;
+          state.vuRafId = requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      function stopVuLoop() {
+        cancelAnimationFrame(state.vuRafId);
+        els.vuSys.style.width = '0%';
+        els.vuMic.style.width = '0%';
+      }
+
+      function prewarmAudioContext() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!state.audioCtx) {
+            state.audioCtx = new AudioCtx();
+          }
+          if (state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume().catch(() => {});
+          }
+        } catch {
+          // ignore if unavailable
+        }
+      }
+
+      async function setupAudioPipeline() {
+        stopVuLoop();
+        state.sysGain = null;
+        state.micGain = null;
+        state.sysAnalyser = null;
+        state.micAnalyser = null;
+        state.audioDest = null;
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!state.audioCtx || state.audioCtx.state === 'closed') {
+          state.audioCtx = new AudioCtx();
+        }
+        const ctx = state.audioCtx;
+        if (ctx.state === 'suspended') {
+          try {
+            await ctx.resume();
+          } catch {
+            // continue even if resume was blocked
+          }
+        }
+
+        const dest = ctx.createMediaStreamDestination();
+        state.audioDest = dest;
+
+        let finalNode = dest;
+        if (els.chkCompressor.checked) {
+          const compressor = ctx.createDynamicsCompressor();
+          compressor.threshold.value = -18;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.005;
+          compressor.release.value = 0.2;
+          compressor.connect(dest);
+          finalNode = compressor;
+        }
+
+        const sysTracks = state.displayStream ? state.displayStream.getAudioTracks() : [];
+        if (sysTracks.length > 0 && els.chkSystemAudio.checked) {
+          const sysSource = ctx.createMediaStreamSource(new MediaStream([sysTracks[0]]));
+          const sysGain = ctx.createGain();
+          sysGain.gain.value = Number(els.rngSysVol.value) / 100;
+
+          const sysAnalyser = ctx.createAnalyser();
+          sysAnalyser.fftSize = 256;
+
+          sysSource.connect(sysGain);
+          sysGain.connect(sysAnalyser);
+          sysAnalyser.connect(finalNode);
+
+          state.sysGain = sysGain;
+          state.sysAnalyser = sysAnalyser;
+          els.sysBadge.textContent = 'Ativo (HD)';
+          els.sysBadge.style.color = '#6ee7b7';
+        } else {
+          els.sysBadge.textContent = els.chkSystemAudio.checked ? 'Não compartilhado' : 'Desligado';
+          els.sysBadge.style.color = els.chkSystemAudio.checked ? '#fcd34d' : '';
+        }
+
+        const micTracks = state.micStream ? state.micStream.getAudioTracks() : [];
+        if (micTracks.length > 0 && els.chkMicAudio.checked) {
+          const micSource = ctx.createMediaStreamSource(new MediaStream([micTracks[0]]));
+          const micGain = ctx.createGain();
+          micGain.gain.value = Number(els.rngMicVol.value) / 100;
+
+          const micAnalyser = ctx.createAnalyser();
+          micAnalyser.fftSize = 256;
+
+          micSource.connect(micGain);
+          micGain.connect(micAnalyser);
+          micAnalyser.connect(finalNode);
+
+          state.micGain = micGain;
+          state.micAnalyser = micAnalyser;
+          els.micBadge.textContent = 'Ativo';
+          els.micBadge.style.color = '#6ee7b7';
+        } else {
+          els.micBadge.textContent = els.chkMicAudio.checked ? 'Sem permissão' : 'Desligado';
+          els.micBadge.style.color = '';
+        }
+
+        startVuLoop();
+      }
+
+      function cleanupAudioPipeline() {
+        stopVuLoop();
+        state.sysGain = null;
+        state.micGain = null;
+        state.sysAnalyser = null;
+        state.micAnalyser = null;
+        state.audioDest = null;
+        if (state.audioCtx) {
+          state.audioCtx.close().catch(() => {});
+          state.audioCtx = null;
+        }
+      }
+
+      // ---------- Capture Streams ----------
+      function buildVideoConstraints() {
+        const res = els.selResolution.value;
+        const fps = Number(els.selFps.value) || 30;
+        const constraints = {
+          frameRate: { ideal: fps, max: 60 },
+          cursor: 'always'
+        };
+        if (res === '1080') {
+          constraints.width = { ideal: 1920, max: 1920 };
+          constraints.height = { ideal: 1080, max: 1080 };
+        } else if (res === '720') {
+          constraints.width = { ideal: 1280, max: 1280 };
+          constraints.height = { ideal: 720, max: 720 };
+        } else {
+          constraints.width = { ideal: 3840 };
+          constraints.height = { ideal: 2160 };
+        }
+        return constraints;
+      }
+
+      async function acquireMicIfNeeded() {
+        if (state.micStream) {
+          state.micStream.getTracks().forEach((t) => t.stop());
+          state.micStream = null;
+        }
+        if (!els.chkMicAudio.checked) return;
+
+        const deviceId = els.selMicDevice.value;
+        const useFilter = els.chkMicFilter.checked;
+        const audioConstraints = {
+          echoCancellation: useFilter,
+          noiseSuppression: useFilter,
+          autoGainControl: useFilter,
+          sampleRate: 48000,
+          channelCount: 1
+        };
+        if (deviceId) {
+          audioConstraints.deviceId = { exact: deviceId };
+        }
+
+        try {
+          state.micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
+          await populateMicrophones();
+        } catch (err) {
+          showStatus(`Não foi possível acessar o microfone: ${err.message}`, 'warning');
+          els.chkMicAudio.checked = false;
+        }
+      }
+
+      async function acquireDisplayStream() {
+        stopAllStreams();
+        els.audioMissingWarning.classList.remove('show');
+        hideStatus();
+
+        const wantSysAudio = els.chkSystemAudio.checked;
+        const displayOptions = {
+          video: buildVideoConstraints(),
+          audio: wantSysAudio
+            ? {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false,
+                channelCount: 2,
+                sampleRate: 48000
+              }
+            : false,
+          systemAudio: wantSysAudio ? 'include' : 'exclude',
+          surfaceSwitching: 'include',
+          selfBrowserSurface: 'exclude',
+          monitorTypeSurfaces: 'include'
+        };
+
+        const displayStream = await navigator.mediaDevices.getDisplayMedia(displayOptions);
+        state.displayStream = displayStream;
+
+        const videoTrack = displayStream.getVideoTracks()[0];
+        if (videoTrack && 'contentHint' in videoTrack) {
+          videoTrack.contentHint = els.selContentHint.value;
+        }
+
+        // Handle user clicking browser's "Stop Sharing" floating button
+        if (videoTrack) {
+          videoTrack.addEventListener('ended', () => {
+            if (state.isRecording) {
+              stopRecording();
+            } else {
+              stopAllStreams();
+              resetUiIdle();
+            }
+          });
+        }
+
+        await acquireMicIfNeeded();
+        await setupAudioPipeline();
+
+        // Update preview
+        els.previewVideo.srcObject = displayStream;
+        els.previewVideo.classList.add('active');
+        els.stagePlaceholder.style.display = 'none';
+        els.hudTop.style.display = 'flex';
+        els.btnTogglePreview.style.display = 'inline-flex';
+        els.btnTogglePreview.disabled = false;
+        els.btnCancelPreview.style.display = 'inline-flex';
+
+        const settings = videoTrack ? videoTrack.getSettings() : {};
+        const w = settings.width || '--';
+        const h = settings.height || '--';
+        const fps = settings.frameRate ? Math.round(settings.frameRate) : els.selFps.value;
+        els.hudRes.textContent = `${w}×${h} • ${fps}fps`;
+        els.statRes.textContent = `${w}×${h} @ ${fps}fps`;
+
+        const hasSysAudio = displayStream.getAudioTracks().length > 0;
+        const hasMicAudio = !!(state.micStream && state.micStream.getAudioTracks().length > 0);
+
+        if (wantSysAudio && !hasSysAudio) {
+          els.audioMissingWarning.classList.add('show');
+        }
+
+        updateAudioHudBadge(hasSysAudio, hasMicAudio);
+        return { hasSysAudio, hasMicAudio };
+      }
+
+      function updateAudioHudBadge(hasSysAudio, hasMicAudio) {
+        if (hasSysAudio && hasMicAudio) {
+          els.hudAudioStatus.textContent = '🔊 Sistema + 🎤 Mic OK';
+        } else if (hasSysAudio) {
+          els.hudAudioStatus.textContent = '🔊 Áudio do Treinamento OK';
+        } else if (hasMicAudio) {
+          els.hudAudioStatus.textContent = '🎤 Somente Microfone';
+        } else {
+          els.hudAudioStatus.textContent = '🔇 Sem áudio';
+        }
+      }
+
+      function stopAllStreams() {
+        cleanupAudioPipeline();
+        if (state.displayStream) {
+          state.displayStream.getTracks().forEach((t) => t.stop());
+          state.displayStream = null;
+        }
+        if (state.micStream) {
+          state.micStream.getTracks().forEach((t) => t.stop());
+          state.micStream = null;
+        }
+        state.combinedStream = null;
+        els.previewVideo.srcObject = null;
+        els.previewVideo.classList.remove('active');
+      }
+
+      function resetUiIdle() {
+        els.stagePlaceholder.style.display = 'block';
+        els.hiddenPreviewMsg.classList.remove('active');
+        els.hudTop.style.display = 'none';
+        els.recDot.style.display = 'none';
+        els.hudState.textContent = 'PRÉVIA';
+        els.hudTimer.textContent = '00:00:00';
+        els.btnTogglePreview.style.display = 'none';
+        els.btnTogglePreview.disabled = true;
+        els.btnCancelPreview.style.display = 'none';
+        els.btnPreview.style.display = 'inline-flex';
+        els.btnStart.style.display = 'inline-flex';
+        els.btnPause.style.display = 'none';
+        els.btnStop.style.display = 'none';
+        els.sysBadge.textContent = 'Inativo';
+        els.sysBadge.style.color = '';
+        els.micBadge.textContent = els.chkMicAudio.checked ? 'Pronto' : 'Desligado';
+        els.micBadge.style.color = '';
+        document.title = 'GravadorPro — Gravador de Tela & Áudio HD';
+      }
+
+      // ---------- Recording Logic ----------
+      function buildCombinedStream() {
+        const tracks = [];
+        if (state.displayStream) {
+          tracks.push(...state.displayStream.getVideoTracks());
+        }
+
+        const sysAudioTracks = state.displayStream ? state.displayStream.getAudioTracks() : [];
+        const micAudioTracks = state.micStream ? state.micStream.getAudioTracks() : [];
+
+        const hasSys = sysAudioTracks.length > 0 && els.chkSystemAudio.checked;
+        const hasMic = micAudioTracks.length > 0 && els.chkMicAudio.checked;
+        const sysVolPct = Number(els.rngSysVol.value);
+
+        // Direct pass-through when only System Audio is active at 100% volume:
+        // avoids Chromium WebAudio MediaStreamAudioSourceNode quirks on getDisplayMedia
+        if (hasSys && !hasMic && sysVolPct === 100) {
+          tracks.push(sysAudioTracks[0]);
+          state.recordedHasAudio = true;
+        } else if (hasMic && !hasSys && Number(els.rngMicVol.value) === 100 && !els.chkCompressor.checked) {
+          tracks.push(micAudioTracks[0]);
+          state.recordedHasAudio = true;
+        } else if ((hasSys || hasMic) && state.audioDest) {
+          const mixedTracks = state.audioDest.stream.getAudioTracks();
+          tracks.push(...mixedTracks);
+          state.recordedHasAudio = mixedTracks.length > 0;
+        } else {
+          state.recordedHasAudio = false;
+        }
+
+        return new MediaStream(tracks);
+      }
+
+      function createMediaRecorder(stream, fmt) {
+        const videoBitsPerSecond = Number(els.selBitrate.value) || 8000000;
+        const audioBitsPerSecond = Number(els.selAudioBitrate.value) || 192000;
+
+        const attempts = [
+          { mimeType: fmt.mime, videoBitsPerSecond, audioBitsPerSecond },
+          { mimeType: fmt.mime, videoBitsPerSecond },
+          { mimeType: fmt.mime },
+          {}
+        ];
+
+        for (const opts of attempts) {
+          try {
+            return new MediaRecorder(stream, opts);
+          } catch {
+            // Try fallback options
+          }
+        }
+        throw new Error('Não foi possível iniciar o gravador de vídeo neste navegador.');
+      }
+
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !state.wakeLock) {
+            state.wakeLock = await navigator.wakeLock.request('screen');
+          }
+        } catch {
+          // ignore if denied or unsupported
+        }
+      }
+
+      function releaseWakeLock() {
+        if (state.wakeLock) {
+          state.wakeLock.release().catch(() => {});
+          state.wakeLock = null;
+        }
+      }
+
+      async function prepareDirectDiskWriter(fmt) {
+        state.fileWritable = null;
+        state.usingDirectDisk = false;
+        state.serverSessionId = null;
+        state.serverSavePath = '';
+        state.writeQueue = Promise.resolve();
+
+        if (state.serverMode) {
+          try {
+            const resp = await fetch('/api/session/start', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ext: fmt.ext })
+            });
+            const data = await resp.json();
+            if (resp.ok && data.ok && data.sessionId) {
+              state.serverSessionId = data.sessionId;
+              state.serverSavePath = data.savePath || '';
+              return true;
+            }
+          } catch {
+            // Fall through to FileSystemAccess / memory
+          }
+        }
+
+        const canDirectDisk =
+          location.protocol !== 'file:' &&
+          'showSaveFilePicker' in window &&
+          els.chkDirectDisk.checked;
+
+        if (!canDirectDisk) return true;
+
+        try {
+          const suggestedName = makeTimestampName(fmt.ext);
+          const handle = await window.showSaveFilePicker({
+            suggestedName,
+            types: [
+              {
+                description: `Vídeo ${fmt.ext.toUpperCase()}`,
+                accept: { [`video/${fmt.ext}`]: [`.${fmt.ext}`] }
+              }
+            ]
+          });
+          state.fileWritable = await handle.createWritable();
+          state.usingDirectDisk = true;
+          return true;
+        } catch (err) {
+          if (err.name === 'AbortError') return false;
+          state.fileWritable = null;
+          state.usingDirectDisk = false;
+          return true;
+        }
+      }
+
+      function startRecorderInstance(fmt, isSplitContinuation = false) {
+        state.chunks = [];
+        state.recordedBytes = 0;
+        state.segmentStartMs = isSplitContinuation
+          ? (state.isPaused ? state.accumulatedMs : state.accumulatedMs + Math.max(0, Date.now() - state.startTimestamp))
+          : 0;
+
+        const recorder = createMediaRecorder(state.combinedStream, fmt);
+        state.recorder = recorder;
+        state.currentMime = recorder.mimeType || fmt.mime;
+        state.currentExt = state.currentMime.includes('mp4') ? 'mp4' : 'webm';
+        els.statCodec.textContent = state.currentExt.toUpperCase();
+
+        recorder.ondataavailable = (event) => {
+          if (!event.data || event.data.size === 0) return;
+          const chunk = event.data;
+          state.recordedBytes += chunk.size;
+          els.statSize.textContent = formatBytes(state.recordedBytes);
+
+          if (state.serverMode && state.serverSessionId) {
+            const sid = state.serverSessionId;
+            state.writeQueue = state.writeQueue.then(async () => {
+              try {
+                await fetch(`/api/session/chunk?id=${encodeURIComponent(sid)}`, {
+                  method: 'POST',
+                  body: chunk
+                });
+              } catch {
+                // Keep going; don't crash UI on transient error
+              }
+            });
+          } else if (state.usingDirectDisk && state.fileWritable) {
+            state.writeQueue = state.writeQueue.then(async () => {
+              if (state.fileWritable) {
+                try {
+                  await state.fileWritable.write(chunk);
+                } catch {
+                  state.chunks.push(chunk);
+                }
+              }
+            });
+          } else {
+            state.chunks.push(chunk);
+          }
+        };
+
+        recorder.onerror = () => {
+          showStatus('⚠️ O navegador interrompeu o gravador. Tentando salvar o que já foi gravado...', 'warning');
+          stopRecording();
+        };
+
+        recorder.onstop = async () => {
+          await handleRecorderStopped();
+        };
+
+        recorder.start(2000);
+      }
+
+      let pendingSplitRestart = false;
+
+      async function handleRecorderStopped() {
+        const fmt = { mime: state.currentMime, ext: state.currentExt };
+
+        if (state.serverMode && state.serverSessionId) {
+          const sid = state.serverSessionId;
+          state.serverSessionId = null;
+          showStatus('⏳ Finalizando arquivo no disco (ajustando linha do tempo)...', 'info');
+          try {
+            await state.writeQueue;
+            const resp = await fetch(`/api/session/finish?id=${encodeURIComponent(sid)}`, { method: 'POST' });
+            const data = await resp.json();
+            if (resp.ok && data.ok) {
+              presentServerRecording(data);
+              showStatus(`✅ Gravação salva com segurança em: ${data.savePath}`, 'ok');
+            } else {
+              showStatus('✅ Gravação finalizada na pasta Gravacoes.', 'ok');
+            }
+          } catch (err) {
+            showStatus(`⚠️ Erro ao finalizar no servidor: ${err.message}`, 'warning');
+          }
+          finalizeStopUi();
+          return;
+        }
+
+        if (state.usingDirectDisk && state.fileWritable) {
+          try {
+            await state.writeQueue;
+            await state.fileWritable.close();
+          } catch {
+            // ignore close error
+          }
+          state.fileWritable = null;
+          state.usingDirectDisk = false;
+          showStatus('✅ Gravação salva diretamente no arquivo escolhido no seu disco!', 'ok');
+          if (!pendingSplitRestart) {
+            finalizeStopUi();
+          }
+          return;
+        }
+
+        let blob = new Blob(state.chunks, { type: state.currentMime || `video/${state.currentExt}` });
+        state.chunks = [];
+
+        const activeMs = state.isPaused
+          ? state.accumulatedMs
+          : state.accumulatedMs + Math.max(0, Date.now() - state.startTimestamp);
+        const segDurationMs = Math.max(200, activeMs - state.segmentStartMs);
+        if (state.currentExt === 'webm' && segDurationMs > 0) {
+          blob = await patchWebmDurationBlob(blob, segDurationMs);
+        }
+
+        if (pendingSplitRestart) {
+          const partName = makeTimestampName(state.currentExt, state.partIndex);
+          triggerBlobDownload(blob, partName);
+          addRecordingToSession(blob, partName, formatBytes(blob.size));
+          state.partIndex += 1;
+          pendingSplitRestart = false;
+          startRecorderInstance(fmt, true);
+          return;
+        }
+
+        const filename = makeTimestampName(state.currentExt, state.partIndex > 1 ? state.partIndex : null);
+        presentFinishedRecording(blob, filename);
+        finalizeStopUi();
+      }
+
+      function presentServerRecording(data) {
+        if (state.lastBlobUrl && !state.lastIsServerUrl) {
+          URL.revokeObjectURL(state.lastBlobUrl);
+        }
+        state.lastBlobUrl = data.downloadUrl;
+        state.lastIsServerUrl = true;
+        state.lastBlob = null;
+
+        els.playbackVideo.src = data.downloadUrl;
+        els.playbackVideo.muted = false;
+        els.playbackVideo.volume = 1;
+        els.filenameInput.value = data.filename;
+        const audioLabel = state.recordedHasAudio ? '🔊 Com áudio' : '🔇 Sem áudio';
+        els.outputMeta.textContent = `${formatBytes(data.bytes)} • ${state.currentExt.toUpperCase()} • ${audioLabel}`;
+        els.outputMeta.className = state.recordedHasAudio ? 'pill ok' : 'pill warn';
+        els.outputCard.classList.add('show');
+
+        state.recordings.unshift({ filename: data.filename, sizeText: formatBytes(data.bytes), url: data.downloadUrl });
+        renderRecordingsList();
+        els.outputCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function presentFinishedRecording(blob, filename) {
+        if (state.lastBlobUrl && !state.lastIsServerUrl) {
+          URL.revokeObjectURL(state.lastBlobUrl);
+        }
+        const url = URL.createObjectURL(blob);
+        state.lastBlobUrl = url;
+        state.lastIsServerUrl = false;
+        state.lastBlob = blob;
+
+        els.playbackVideo.src = url;
+        els.playbackVideo.muted = false;
+        els.playbackVideo.volume = 1;
+        els.filenameInput.value = filename;
+        const audioLabel = state.recordedHasAudio ? '🔊 Com áudio' : '🔇 Sem áudio';
+        els.outputMeta.textContent = `${formatBytes(blob.size)} • ${state.currentExt.toUpperCase()} • ${audioLabel}`;
+        els.outputMeta.className = state.recordedHasAudio ? 'pill ok' : 'pill warn';
+        els.outputCard.classList.add('show');
+
+        addRecordingToSession(blob, filename, formatBytes(blob.size), url);
+        els.outputCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function addRecordingToSession(blob, filename, sizeText, existingUrl = null) {
+        const url = existingUrl || URL.createObjectURL(blob);
+        state.recordings.unshift({ filename, sizeText, url });
+        renderRecordingsList();
+      }
+
+      function renderRecordingsList() {
+        if (state.recordings.length <= 1) {
+          els.recordingsList.innerHTML = '';
+          return;
+        }
+        els.recordingsList.innerHTML = '<div class="muted" style="margin-top:6px;">Gravações desta sessão:</div>';
+        state.recordings.forEach((rec) => {
+          const row = document.createElement('div');
+          row.className = 'rec-item';
+          row.innerHTML = `<span>🎬 <strong>${rec.filename}</strong> <span class="muted">(${rec.sizeText})</span></span>`;
+          const btn = document.createElement('button');
+          btn.className = 'btn-secondary btn-sm';
+          btn.textContent = '⬇️ Baixar';
+          btn.onclick = () => triggerUrlDownload(rec.url, rec.filename);
+          row.appendChild(btn);
+          els.recordingsList.appendChild(row);
+        });
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        triggerUrlDownload(url, filename);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+
+      function triggerUrlDownload(url, filename) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function startTimerLoop() {
+        clearInterval(state.timerInterval);
+        state.startTimestamp = Date.now();
+        state.accumulatedMs = 0;
+        state.partStartElapsedMs = 0;
+
+        state.timerInterval = setInterval(() => {
+          if (!state.isRecording || state.isPaused) return;
+          const elapsed = state.accumulatedMs + (Date.now() - state.startTimestamp);
+          const formatted = formatDuration(elapsed);
+          els.hudTimer.textContent = formatted;
+          els.statTime.textContent = formatted;
+          document.title = `🔴 ${formatted} — Gravando | GravadorPro`;
+
+          const splitMin = Number(els.selAutoSplit.value);
+          const hitSizeCap = !state.serverMode && !state.usingDirectDisk && state.recordedBytes >= 600 * 1024 * 1024;
+          if ((splitMin > 0 || hitSizeCap) && !state.serverMode && !state.usingDirectDisk && !pendingSplitRestart) {
+            const splitMs = (splitMin > 0 ? splitMin : 25) * 60 * 1000;
+            if (hitSizeCap || elapsed - state.partStartElapsedMs >= splitMs) {
+              state.partStartElapsedMs = elapsed;
+              pendingSplitRestart = true;
+              if (state.recorder && state.recorder.state !== 'inactive') {
+                state.recorder.stop();
+              }
+            }
+          }
+        }, 250);
+      }
+
+      function finalizeStopUi() {
+        clearInterval(state.timerInterval);
+        releaseWakeLock();
+        state.isRecording = false;
+        state.isPaused = false;
+        stopAllStreams();
+        resetUiIdle();
+      }
+
+      async function startRecording(allowWithoutSystemAudio = false) {
+        try {
+          prewarmAudioContext();
+          if (!state.displayStream) {
+            await acquireDisplayStream();
+          }
+
+          const hasSysTrack = state.displayStream && state.displayStream.getAudioTracks().length > 0;
+          if (els.chkSystemAudio.checked && !hasSysTrack && !allowWithoutSystemAudio) {
+            els.noAudioModal.classList.add('open');
+            return;
+          }
+
+          const fmt = getSelectedFormat();
+          const okDisk = await prepareDirectDiskWriter(fmt);
+          if (!okDisk) return;
+
+          state.combinedStream = buildCombinedStream();
+          state.isRecording = true;
+          state.isPaused = false;
+          state.partIndex = 1;
+          pendingSplitRestart = false;
+
+          startRecorderInstance(fmt, false);
+          startTimerLoop();
+          requestWakeLock();
+
+          if (state.serverMode && state.serverSavePath) {
+            showStatus(`🟢 Gravando direto no disco (Dia Inteiro): ${state.serverSavePath}`, 'ok');
+          }
+
+          // Update UI
+          els.btnPreview.style.display = 'none';
+          els.btnStart.style.display = 'none';
+          els.btnCancelPreview.style.display = 'none';
+          els.btnPause.style.display = 'inline-flex';
+          els.btnPause.textContent = '⏸️ Pausar';
+          els.btnStop.style.display = 'inline-flex';
+          els.recDot.style.display = 'inline-block';
+          els.recDot.classList.remove('paused');
+          els.hudState.textContent = 'GRAVANDO';
+
+          if (els.chkHidePreviewOnRec.checked) {
+            setPreviewHidden(true);
+          }
+        } catch (err) {
+          if (err.name !== 'NotAllowedError') {
+            showStatus(`Erro ao iniciar gravação: ${err.message}`, 'danger');
+          }
+        }
+      }
+
+      function togglePause() {
+        if (!state.recorder || !state.isRecording) return;
+        if (!state.isPaused) {
+          state.recorder.pause();
+          state.accumulatedMs += Date.now() - state.startTimestamp;
+          state.isPaused = true;
+          els.btnPause.textContent = '▶️ Retomar';
+          els.recDot.classList.add('paused');
+          els.hudState.textContent = 'PAUSADO';
+          document.title = `⏸️ Pausado — GravadorPro`;
+        } else {
+          state.recorder.resume();
+          state.startTimestamp = Date.now();
+          state.isPaused = false;
+          els.btnPause.textContent = '⏸️ Pausar';
+          els.recDot.classList.remove('paused');
+          els.hudState.textContent = 'GRAVANDO';
+        }
+      }
+
+      function stopRecording() {
+        if (!state.isRecording) return;
+        pendingSplitRestart = false;
+        if (state.recorder && state.recorder.state !== 'inactive') {
+          state.recorder.stop();
+        } else {
+          finalizeStopUi();
+        }
+      }
+
+      function setPreviewHidden(hidden) {
+        state.previewHidden = hidden;
+        if (hidden) {
+          els.previewVideo.classList.remove('active');
+          els.hiddenPreviewMsg.classList.add('active');
+          els.btnTogglePreview.textContent = '👁️ Mostrar prévia';
+        } else {
+          if (state.displayStream) els.previewVideo.classList.add('active');
+          els.hiddenPreviewMsg.classList.remove('active');
+          els.btnTogglePreview.textContent = '👁️ Ocultar prévia';
+        }
+      }
+
+      // ---------- Event Listeners ----------
+      els.btnPreview.addEventListener('click', async () => {
+        prewarmAudioContext();
+        try {
+          await acquireDisplayStream();
+          showStatus('Prévia ativa! Dê play no áudio do treinamento e confira se a barrinha verde acima se mexe.', 'info');
+        } catch (err) {
+          if (err.name !== 'NotAllowedError') {
+            showStatus(`Não foi possível iniciar a prévia: ${err.message}`, 'danger');
+          }
+        }
+      });
+
+      els.btnReselectAudio.addEventListener('click', async () => {
+        prewarmAudioContext();
+        try {
+          await acquireDisplayStream();
+        } catch {
+          // user cancelled
+        }
+      });
+
+      els.btnRetryWithAudio.addEventListener('click', async () => {
+        els.noAudioModal.classList.remove('open');
+        prewarmAudioContext();
+        try {
+          await acquireDisplayStream();
+          const hasSys = state.displayStream && state.displayStream.getAudioTracks().length > 0;
+          if (hasSys) {
+            await startRecording(false);
+          } else {
+            els.noAudioModal.classList.add('open');
+          }
+        } catch {
+          // user cancelled
+        }
+      });
+
+      els.btnForceSilentRec.addEventListener('click', () => {
+        els.noAudioModal.classList.remove('open');
+        startRecording(true);
+      });
+
+      els.btnStart.addEventListener('click', () => startRecording(false));
+      els.btnPause.addEventListener('click', togglePause);
+      els.btnStop.addEventListener('click', stopRecording);
+
+      els.btnCancelPreview.addEventListener('click', () => {
+        stopAllStreams();
+        resetUiIdle();
+        hideStatus();
+      });
+
+      els.btnTogglePreview.addEventListener('click', () => {
+        setPreviewHidden(!state.previewHidden);
+      });
+
+      els.rngSysVol.addEventListener('input', () => {
+        const v = Number(els.rngSysVol.value);
+        els.lblSysVol.textContent = `${v}%`;
+        if (state.sysGain) state.sysGain.gain.value = v / 100;
+      });
+
+      els.rngMicVol.addEventListener('input', () => {
+        const v = Number(els.rngMicVol.value);
+        els.lblMicVol.textContent = `${v}%`;
+        if (state.micGain) state.micGain.gain.value = v / 100;
+      });
+
+      els.chkMicAudio.addEventListener('change', async () => {
+        els.micDeviceWrap.style.display = els.chkMicAudio.checked ? 'block' : 'none';
+        if (state.displayStream) {
+          await acquireMicIfNeeded();
+          await setupAudioPipeline();
+          const hasSys = state.displayStream.getAudioTracks().length > 0;
+          const hasMic = !!(state.micStream && state.micStream.getAudioTracks().length > 0);
+          updateAudioHudBadge(hasSys, hasMic);
+        } else {
+          els.micBadge.textContent = els.chkMicAudio.checked ? 'Será ativado ao gravar' : 'Desligado';
+        }
+      });
+
+      els.selMicDevice.addEventListener('change', async () => {
+        if (state.displayStream && els.chkMicAudio.checked) {
+          await acquireMicIfNeeded();
+          await setupAudioPipeline();
+        }
+      });
+
+      els.chkCompressor.addEventListener('change', async () => {
+        if (state.displayStream && !state.isRecording) {
+          await setupAudioPipeline();
+        }
+      });
+
+      els.chkMicFilter.addEventListener('change', async () => {
+        if (state.displayStream && els.chkMicAudio.checked && !state.isRecording) {
+          await acquireMicIfNeeded();
+          await setupAudioPipeline();
+        }
+      });
+
+      els.btnDownload.addEventListener('click', () => {
+        if (!state.lastBlobUrl) return;
+        let name = els.filenameInput.value.trim() || makeTimestampName(state.currentExt);
+        if (!name.endsWith(`.${state.currentExt}`)) {
+          name += `.${state.currentExt}`;
+        }
+        const dlUrl = state.lastIsServerUrl ? `${state.lastBlobUrl}&download=1` : state.lastBlobUrl;
+        triggerUrlDownload(dlUrl, name);
+      });
+
+      document.querySelectorAll('.rec-jump-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!els.playbackVideo.src) return;
+          const delta = Number(btn.dataset.jump) || 0;
+          const dur = Number.isFinite(els.playbackVideo.duration) ? els.playbackVideo.duration : Infinity;
+          els.playbackVideo.currentTime = Math.max(0, Math.min(dur, (els.playbackVideo.currentTime || 0) + delta));
+        });
+      });
+
+      els.selRecSpeed.addEventListener('change', () => {
+        els.playbackVideo.playbackRate = Number(els.selRecSpeed.value) || 1;
+      });
+
+      els.btnNewRec.addEventListener('click', () => {
+        els.outputCard.classList.remove('show');
+        els.statTime.textContent = '00:00:00';
+        els.statSize.textContent = '0 MB';
+        els.statRes.textContent = 'Aguardando';
+        hideStatus();
+      });
+
+      els.btnHelp.addEventListener('click', () => els.helpModal.classList.add('open'));
+      els.btnCloseHelp.addEventListener('click', () => els.helpModal.classList.remove('open'));
+      els.helpModal.addEventListener('click', (e) => {
+        if (e.target === els.helpModal) els.helpModal.classList.remove('open');
+      });
+
+      els.btnRecovery.addEventListener('click', async () => {
+        const items = await getRecoveryChunks();
+        if (!items.length) return;
+        const mime = items[0].mime || 'video/webm';
+        const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+        state.currentMime = mime;
+        state.currentExt = ext;
+        const blob = new Blob(items.map((x) => x.blob), { type: mime });
+        presentFinishedRecording(blob, makeTimestampName(ext) + '_recuperado');
+        els.btnRecovery.style.display = 'none';
+        await clearRecoveryDB();
+      });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (state.isRecording || state.editExporting) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      // ---------- Tab 2: Import, Select Area & Trim Editor ----------
+      function switchTab(tabName) {
+        const isEditor = tabName === 'editor';
+        els.btnTabRecorder.classList.toggle('active', !isEditor);
+        els.btnTabEditor.classList.toggle('active', isEditor);
+        els.tabRecorder.classList.toggle('active', !isEditor);
+        els.tabEditor.classList.toggle('active', isEditor);
+        if (isEditor && state.serverMode) {
+          loadServerRecordingsList();
+        }
+      }
+
+      els.btnTabRecorder.addEventListener('click', () => switchTab('recorder'));
+      els.btnTabEditor.addEventListener('click', () => switchTab('editor'));
+
+      els.btnSendToEditor.addEventListener('click', () => {
+        if (!state.lastBlobUrl) return;
+        const name = els.filenameInput.value.trim() || `Treinamento.${state.currentExt}`;
+        const item = state.lastIsServerUrl
+          ? addQueueItem(state.lastBlobUrl, name, null, name, false)
+          : addQueueItem(state.lastBlobUrl, name, state.lastBlob, null, false);
+        selectQueueItem(item.id);
+        switchTab('editor');
+      });
+
+      async function loadServerRecordingsList() {
+        if (!state.serverMode) return;
+        try {
+          const resp = await fetch('/api/recordings', { cache: 'no-store' });
+          const data = await resp.json();
+          els.selServerRec.innerHTML = '';
+          if (!data.ok || !data.items || data.items.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'Nenhuma gravação encontrada em Gravacoes/';
+            els.selServerRec.appendChild(opt);
+            return;
+          }
+          data.items.forEach((item) => {
+            const opt = document.createElement('option');
+            opt.value = item.filename;
+            opt.dataset.url = item.url;
+            opt.textContent = `${item.filename} (${formatBytes(item.bytes)})`;
+            els.selServerRec.appendChild(opt);
+          });
+        } catch {
+          // ignore
+        }
+      }
+
+      els.btnRefreshServerRec.addEventListener('click', loadServerRecordingsList);
+      els.btnLoadServerRec.addEventListener('click', () => {
+        const opt = els.selServerRec.selectedOptions[0];
+        if (!opt || !opt.value) return;
+        const item = addQueueItem(opt.dataset.url, opt.value, null, opt.value, false);
+        selectQueueItem(item.id);
+      });
+
+      els.btnAddAllServerRec.addEventListener('click', () => {
+        const opts = Array.from(els.selServerRec.options).filter((o) => o.value);
+        if (!opts.length) return;
+        let first = null;
+        opts.forEach((opt) => {
+          const existing = state.editQueue.find((q) => q.serverFilename === opt.value);
+          const item = existing || addQueueItem(opt.dataset.url, opt.value, null, opt.value, false);
+          if (!first) first = item;
+        });
+        if (first && !state.editActiveId) selectQueueItem(first.id);
+      });
+
+      function parseTimeToSec(str) {
+        const clean = String(str || '').trim();
+        if (!clean) return 0;
+        const parts = clean.split(':').map((p) => Number(p));
+        if (parts.some((n) => Number.isNaN(n) || n < 0)) return 0;
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        return parts[0] || 0;
+      }
+
+      function ensureEditAudioGraph() {
+        if (!state.editAudioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          state.editAudioCtx = new AudioCtx();
+        }
+        if (state.editAudioCtx.state === 'suspended') {
+          state.editAudioCtx.resume().catch(() => {});
+        }
+        if (!state.editMediaSource) {
+          state.editMediaSource = state.editAudioCtx.createMediaElementSource(els.editVideo);
+          state.editPreviewGain = state.editAudioCtx.createGain();
+          state.editPreviewGain.gain.value = state.editMuted ? 0 : 1;
+          state.editExportDest = state.editAudioCtx.createMediaStreamDestination();
+
+          state.editMediaSource.connect(state.editPreviewGain);
+          state.editPreviewGain.connect(state.editAudioCtx.destination);
+          state.editMediaSource.connect(state.editExportDest);
+        }
+      }
+
+      function getActiveQueueItem() {
+        return state.editQueue.find((q) => q.id === state.editActiveId) || null;
+      }
+
+      function addQueueItem(url, displayName, localFileOrBlob, serverFilename, ownsObjectUrl = true) {
+        const item = {
+          id: state.editSeqId++,
+          name: displayName || `video_${state.editSeqId}`,
+          url,
+          ownsObjectUrl,
+          localFile: localFileOrBlob || null,
+          serverFilename: serverFilename || null,
+          duration: 0,
+          videoWidth: 0,
+          videoHeight: 0,
+          startSec: 0,
+          endSec: 0,
+          cropNorm: null,
+          seekFixed: false,
+          status: 'pending',
+          resultUrl: null,
+          resultName: '',
+          resultBytes: 0,
+          resultIsServer: false,
+          resultExt: 'mp4',
+          errorMsg: ''
+        };
+        state.editQueue.push(item);
+        renderQueueList();
+        return item;
+      }
+
+      function selectQueueItem(id) {
+        saveActiveItemEdits();
+        const item = state.editQueue.find((q) => q.id === id);
+        if (!item) return;
+
+        state.editActiveId = item.id;
+        state.editCropNorm = item.cropNorm ? { ...item.cropNorm } : null;
+
+        els.editVideo.pause();
+        els.editVideo.src = item.url;
+        els.editVideo.playbackRate = Number(els.selEditSpeed.value) || 1;
+        els.editVideo.load();
+        renderQueueList();
+      }
+
+      function saveActiveItemEdits() {
+        const cur = getActiveQueueItem();
+        if (!cur) return;
+        cur.cropNorm = state.editCropNorm ? { ...state.editCropNorm } : null;
+        if (cur.duration > 0) {
+          const s = Math.min(cur.duration, parseTimeToSec(els.editStartInput.value));
+          let e = parseTimeToSec(els.editEndInput.value);
+          if (e <= s || e > cur.duration) e = cur.duration;
+          cur.startSec = s;
+          cur.endSec = e;
+        }
+      }
+
+      function removeQueueItem(id) {
+        const idx = state.editQueue.findIndex((q) => q.id === id);
+        if (idx === -1) return;
+        const [removed] = state.editQueue.splice(idx, 1);
+        if (removed.ownsObjectUrl && removed.url) URL.revokeObjectURL(removed.url);
+        if (removed.resultUrl && !removed.resultIsServer) URL.revokeObjectURL(removed.resultUrl);
+
+        if (state.editActiveId === id) {
+          state.editActiveId = null;
+          if (state.editQueue.length > 0) {
+            selectQueueItem(state.editQueue[Math.min(idx, state.editQueue.length - 1)].id);
+          } else {
+            resetEditorEmpty();
+          }
+        }
+        renderQueueList();
+      }
+
+      function resetEditorEmpty() {
+        els.editVideo.pause();
+        els.editVideo.removeAttribute('src');
+        els.editVideo.load();
+        els.editPlaceholder.style.display = 'block';
+        els.cropStageOuter.classList.remove('has-video');
+        els.cropStageInner.classList.remove('active');
+        els.editPlayerControls.style.display = 'none';
+        els.editSeekTools.style.display = 'none';
+        els.editInfoBar.style.display = 'none';
+        els.btnResetCrop.disabled = true;
+        els.btnApplyCropAll.disabled = true;
+        els.btnMarkStart.disabled = true;
+        els.btnMarkEnd.disabled = true;
+        els.btnExportCrop.disabled = true;
+        els.editTrimSummary.textContent = 'Importe um ou mais vídeos para começar.';
+        state.editCropNorm = null;
+      }
+
+      function renderQueueList() {
+        const q = state.editQueue;
+        els.editQueueCount.textContent = String(q.length);
+        els.btnClearQueue.style.display = q.length > 0 ? 'inline-flex' : 'none';
+        els.btnApplyCropAll.disabled = q.length < 2 || !els.editVideo.videoWidth;
+        els.btnExportCrop.disabled = q.length === 0 || state.editExporting;
+        els.btnExportCrop.textContent =
+          q.length > 1 ? `🎬 Processar Todos (${q.length}) com Áudio` : '🎬 Gerar Vídeo Recortado (com Áudio)';
+
+        if (q.length === 0) {
+          els.editQueueList.innerHTML = '<div class="muted">Nenhum vídeo adicionado ainda.</div>';
+          return;
+        }
+
+        els.editQueueList.innerHTML = '';
+        q.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = `queue-item${item.id === state.editActiveId ? ' active' : ''}`;
+
+          let statusBadge = item.cropNorm ? '📐 Área' : '⏳ Fila';
+          if (item.status === 'processing') statusBadge = '⚙️ Cortando...';
+          else if (item.status === 'done') statusBadge = '✅ Pronto';
+          else if (item.status === 'error') statusBadge = '❌ Erro';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'queue-item-name';
+          nameSpan.textContent = `${idx + 1}. ${item.name}`;
+          nameSpan.title = item.name;
+
+          const statusSpan = document.createElement('span');
+          statusSpan.className = 'muted';
+          statusSpan.style.flexShrink = '0';
+          statusSpan.textContent = statusBadge;
+
+          row.appendChild(nameSpan);
+          row.appendChild(statusSpan);
+
+          if (item.status === 'done' && item.resultUrl) {
+            const dlBtn = document.createElement('button');
+            dlBtn.className = 'btn-success btn-sm';
+            dlBtn.type = 'button';
+            dlBtn.style.padding = '3px 8px';
+            dlBtn.textContent = '⬇️';
+            dlBtn.title = 'Baixar este recorte';
+            dlBtn.onclick = (ev) => {
+              ev.stopPropagation();
+              const dlUrl = item.resultIsServer ? `${item.resultUrl}&download=1` : item.resultUrl;
+              triggerUrlDownload(dlUrl, item.resultName);
+            };
+            row.appendChild(dlBtn);
+          }
+
+          if (!state.editExporting) {
+            const rmBtn = document.createElement('button');
+            rmBtn.className = 'btn-secondary btn-sm';
+            rmBtn.type = 'button';
+            rmBtn.style.padding = '3px 7px';
+            rmBtn.textContent = '✕';
+            rmBtn.title = 'Remover da fila';
+            rmBtn.onclick = (ev) => {
+              ev.stopPropagation();
+              removeQueueItem(item.id);
+            };
+            row.appendChild(rmBtn);
+          }
+
+          row.onclick = () => {
+            if (!state.editExporting) selectQueueItem(item.id);
+          };
+
+          els.editQueueList.appendChild(row);
+        });
+      }
+
+      function addFilesToQueue(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f && f.type.startsWith('video/') || /\.(mp4|webm|mkv|mov|avi)$/i.test(f.name));
+        if (!files.length) return;
+        let firstAdded = null;
+        files.forEach((file) => {
+          const url = URL.createObjectURL(file);
+          const item = addQueueItem(url, file.name, file, null, true);
+          if (!firstAdded) firstAdded = item;
+        });
+        if (!state.editActiveId && firstAdded) {
+          selectQueueItem(firstAdded.id);
+        } else if (files.length === 1 && firstAdded) {
+          selectQueueItem(firstAdded.id);
+        }
+      }
+
+      els.btnPickVideoFile.addEventListener('click', () => els.editFileInput.click());
+      els.btnPickVideoEmpty.addEventListener('click', () => els.editFileInput.click());
+      els.editFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          addFilesToQueue(e.target.files);
+          e.target.value = '';
+        }
+      });
+
+      els.btnClearQueue.addEventListener('click', () => {
+        if (state.editExporting) return;
+        state.editQueue.forEach((it) => {
+          if (it.ownsObjectUrl && it.url) URL.revokeObjectURL(it.url);
+          if (it.resultUrl && !it.resultIsServer) URL.revokeObjectURL(it.resultUrl);
+        });
+        state.editQueue = [];
+        state.editActiveId = null;
+        resetEditorEmpty();
+        els.editOutputCard.classList.remove('show');
+        renderQueueList();
+      });
+
+      els.cropStageOuter.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      els.cropStageOuter.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          addFilesToQueue(e.dataTransfer.files);
+        }
+      });
+
+      // Fix WebM non-seekable recordings (Duration: Infinity / frozen seek)
+      async function fixItemSeeking(item, autoTriggered = false) {
+        if (!item || state.editFixingSeek || item.seekFixed) return;
+        state.editFixingSeek = true;
+        els.btnFixSeek.disabled = true;
+        els.btnFixSeek.textContent = '⏳ Destravando...';
+
+        try {
+          if (state.serverMode && state.serverFfmpeg) {
+            showStatus('🔓 Corrigindo índice do vídeo para liberar avanço rápido...', 'info');
+            let srcName = item.serverFilename;
+            let tempName = null;
+            if (!srcName && item.localFile) {
+              const ext = (item.name.split('.').pop() || 'webm').toLowerCase();
+              tempName = await uploadFileToServer(item.localFile, ext);
+            }
+            const resp = await fetch('/api/edit/fix-seek', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sourceName: srcName, tempName })
+            });
+            const data = await resp.json();
+            if (resp.ok && data.ok) {
+              if (item.ownsObjectUrl && item.url) URL.revokeObjectURL(item.url);
+              item.url = data.url;
+              item.ownsObjectUrl = false;
+              item.serverFilename = data.fixedName;
+              item.localFile = null;
+              item.seekFixed = true;
+              if (state.editActiveId === item.id) {
+                els.editVideo.src = item.url;
+                els.editVideo.load();
+              }
+              showStatus('✅ Avanço destravado! Agora você pode pular e adiantar o vídeo livremente.', 'ok');
+            }
+          } else {
+            // Portable browser trick to force Chrome to discover WebM duration & cues
+            await new Promise((resolve) => {
+              const vid = els.editVideo;
+              let done = false;
+              const finish = () => {
+                if (done) return;
+                done = true;
+                vid.removeEventListener('timeupdate', onScan);
+                vid.currentTime = 0;
+                item.seekFixed = true;
+                resolve();
+              };
+              const onScan = () => {
+                if (Number.isFinite(vid.duration) && vid.duration > 0) {
+                  finish();
+                }
+              };
+              vid.addEventListener('timeupdate', onScan);
+              setTimeout(finish, 2500);
+              vid.currentTime = 1e10;
+            });
+            if (!autoTriggered) {
+              showStatus('✅ Duração descoberta! Use a barra ou os botões +10s / +30s / 2x.', 'ok');
+            }
+          }
+        } catch {
+          // ignore and keep playing
+        } finally {
+          state.editFixingSeek = false;
+          els.btnFixSeek.disabled = false;
+          els.btnFixSeek.textContent = '🔓 Destravar avanço';
+        }
+      }
+
+      els.btnFixSeek.addEventListener('click', () => {
+        const cur = getActiveQueueItem();
+        if (cur) {
+          cur.seekFixed = false;
+          fixItemSeeking(cur, false);
+        }
+      });
+
+      els.editVideo.addEventListener('loadedmetadata', () => {
+        els.editPlaceholder.style.display = 'none';
+        els.cropStageOuter.classList.add('has-video');
+        els.cropStageInner.classList.add('active');
+        els.editPlayerControls.style.display = 'flex';
+        els.editSeekTools.style.display = 'flex';
+        els.editInfoBar.style.display = 'flex';
+
+        els.editOrigDim.textContent = `${els.editVideo.videoWidth} × ${els.editVideo.videoHeight}`;
+        els.editVideo.playbackRate = Number(els.selEditSpeed.value) || 1;
+
+        const rawDur = els.editVideo.duration;
+        const cur = getActiveQueueItem();
+
+        if (!Number.isFinite(rawDur) || rawDur <= 0) {
+          if (cur && !cur.seekFixed) {
+            fixItemSeeking(cur, true);
+          }
+        }
+
+        const dur = Number.isFinite(rawDur) && rawDur > 0 ? rawDur : 0;
+        if (cur) {
+          cur.videoWidth = els.editVideo.videoWidth;
+          cur.videoHeight = els.editVideo.videoHeight;
+          if (dur > 0) {
+            cur.duration = dur;
+            if (!cur.endSec || cur.endSec > dur) cur.endSec = dur;
+          }
+          els.editStartInput.value = formatDuration((cur.startSec || 0) * 1000);
+          els.editEndInput.value = dur > 0 ? formatDuration((cur.endSec || dur) * 1000) : '00:00:00';
+        } else {
+          els.editStartInput.value = '00:00:00';
+          els.editEndInput.value = dur > 0 ? formatDuration(dur * 1000) : '00:00:00';
+        }
+
+        els.editSeekRange.value = '0';
+        els.btnEditPlay.textContent = '▶️';
+
+        els.btnResetCrop.disabled = false;
+        els.btnMarkStart.disabled = false;
+        els.btnMarkEnd.disabled = false;
+        els.btnExportCrop.disabled = false;
+        els.btnApplyCropAll.disabled = state.editQueue.length < 2;
+
+        renderCropSelection();
+        updateEditTimeLabel();
+        updateTrimSummary();
+      });
+
+      function updateEditTimeLabel() {
+        const cur = els.editVideo.currentTime || 0;
+        const dur = Number.isFinite(els.editVideo.duration) ? els.editVideo.duration : 0;
+        els.editTimeLabel.textContent = `${formatDuration(cur * 1000)} / ${dur > 0 ? formatDuration(dur * 1000) : '--:--:--'}`;
+        if (dur > 0) {
+          els.editSeekRange.value = String(Math.round((cur / dur) * 1000));
+        }
+      }
+
+      els.editVideo.addEventListener('timeupdate', updateEditTimeLabel);
+      els.editVideo.addEventListener('durationchange', updateEditTimeLabel);
+      els.editVideo.addEventListener('play', () => {
+        els.btnEditPlay.textContent = '⏸️';
+      });
+      els.editVideo.addEventListener('pause', () => {
+        els.btnEditPlay.textContent = '▶️';
+      });
+
+      els.btnEditPlay.addEventListener('click', () => {
+        if (!els.editVideo.src) return;
+        ensureEditAudioGraph();
+        if (els.editVideo.paused) {
+          els.editVideo.play().catch(() => {});
+        } else {
+          els.editVideo.pause();
+        }
+      });
+
+      els.editSeekRange.addEventListener('input', () => {
+        const dur = els.editVideo.duration;
+        if (!Number.isFinite(dur) || dur <= 0) {
+          const cur = getActiveQueueItem();
+          if (cur && !cur.seekFixed) fixItemSeeking(cur, false);
+          return;
+        }
+        els.editVideo.currentTime = (Number(els.editSeekRange.value) / 1000) * dur;
+      });
+
+      document.querySelectorAll('.edit-jump-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!els.editVideo.src) return;
+          const delta = Number(btn.dataset.jump) || 0;
+          const dur = Number.isFinite(els.editVideo.duration) ? els.editVideo.duration : Infinity;
+          const next = Math.max(0, Math.min(dur, (els.editVideo.currentTime || 0) + delta));
+          els.editVideo.currentTime = next;
+        });
+      });
+
+      els.selEditSpeed.addEventListener('change', () => {
+        els.editVideo.playbackRate = Number(els.selEditSpeed.value) || 1;
+      });
+
+      els.btnEditMute.addEventListener('click', () => {
+        state.editMuted = !state.editMuted;
+        els.btnEditMute.textContent = state.editMuted ? '🔇' : '🔊';
+        if (state.editPreviewGain && !state.editExporting) {
+          state.editPreviewGain.gain.value = state.editMuted ? 0 : 1;
+        }
+      });
+
+      function updateTrimSummary() {
+        const dur = Number.isFinite(els.editVideo.duration) ? els.editVideo.duration : 0;
+        if (!dur) {
+          els.editTrimSummary.textContent = state.editQueue.length
+            ? 'Use +10s / Destravar avanço se o vídeo não tiver duração.'
+            : 'Importe um ou mais vídeos para começar.';
+          return;
+        }
+        const s = Math.min(dur, parseTimeToSec(els.editStartInput.value));
+        let e = parseTimeToSec(els.editEndInput.value);
+        if (e <= s || e > dur) e = dur;
+        els.editTrimSummary.textContent = `Duração do corte: ${formatDuration((e - s) * 1000)}`;
+        saveActiveItemEdits();
+      }
+
+      els.btnMarkStart.addEventListener('click', () => {
+        els.editStartInput.value = formatDuration((els.editVideo.currentTime || 0) * 1000);
+        updateTrimSummary();
+      });
+      els.btnMarkEnd.addEventListener('click', () => {
+        els.editEndInput.value = formatDuration((els.editVideo.currentTime || 0) * 1000);
+        updateTrimSummary();
+      });
+      els.editStartInput.addEventListener('change', updateTrimSummary);
+      els.editEndInput.addEventListener('change', updateTrimSummary);
+
+      // Visual Area Cropper (Draw / Move / Resize)
+      function getRealCropPixels(vw = els.editVideo.videoWidth, vh = els.editVideo.videoHeight, norm = state.editCropNorm) {
+        if (!vw || !vh || !norm) return null;
+        const x = Math.max(0, Math.round(norm.x * vw));
+        const y = Math.max(0, Math.round(norm.y * vh));
+        const w = Math.max(16, Math.floor((Math.min(vw - x, norm.w * vw)) / 2) * 2);
+        const h = Math.max(16, Math.floor((Math.min(vh - y, norm.h * vh)) / 2) * 2);
+        return { x, y, w, h };
+      }
+
+      function renderCropSelection() {
+        const n = state.editCropNorm;
+        const cur = getActiveQueueItem();
+        if (cur) cur.cropNorm = n ? { ...n } : null;
+
+        if (!n) {
+          els.cropSelection.classList.remove('active');
+          els.editCropDim.textContent = 'Vídeo inteiro';
+          renderQueueList();
+          return;
+        }
+        els.cropSelection.classList.add('active');
+        els.cropSelection.style.left = `${n.x * 100}%`;
+        els.cropSelection.style.top = `${n.y * 100}%`;
+        els.cropSelection.style.width = `${n.w * 100}%`;
+        els.cropSelection.style.height = `${n.h * 100}%`;
+        const px = getRealCropPixels();
+        els.editCropDim.textContent = px ? `${px.w} × ${px.h} px` : 'Selecionado';
+        renderQueueList();
+      }
+
+      els.btnResetCrop.addEventListener('click', () => {
+        state.editCropNorm = null;
+        renderCropSelection();
+      });
+
+      els.btnApplyCropAll.addEventListener('click', () => {
+        const norm = state.editCropNorm ? { ...state.editCropNorm } : null;
+        state.editQueue.forEach((item) => {
+          item.cropNorm = norm ? { ...norm } : null;
+        });
+        renderQueueList();
+        showStatus(
+          norm
+            ? `📐 Área selecionada aplicada a todos os ${state.editQueue.length} vídeos da fila!`
+            : '↺ Todos os vídeos da fila voltaram para tela inteira.',
+          'ok'
+        );
+      });
+
+      let dragMode = null;
+      let dragStart = null;
+      let dragOrigNorm = null;
+
+      els.cropOverlay.addEventListener('pointerdown', (e) => {
+        if (!els.editVideo.videoWidth || state.editExporting) return;
+        const rect = els.cropOverlay.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+        const handleEl = e.target.closest('.crop-handle');
+
+        if (handleEl) {
+          dragMode = handleEl.dataset.handle;
+          dragOrigNorm = { ...state.editCropNorm };
+        } else if (e.target === els.cropSelection && state.editCropNorm) {
+          dragMode = 'move';
+          dragOrigNorm = { ...state.editCropNorm };
+        } else {
+          dragMode = 'draw';
+          state.editCropNorm = { x: px, y: py, w: 0, h: 0 };
+          dragOrigNorm = { x: px, y: py, w: 0, h: 0 };
+        }
+
+        dragStart = { x: px, y: py };
+        els.cropOverlay.setPointerCapture(e.pointerId);
+        renderCropSelection();
+      });
+
+      els.cropOverlay.addEventListener('pointermove', (e) => {
+        if (!dragMode) return;
+        const rect = els.cropOverlay.getBoundingClientRect();
+        const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+
+        if (dragMode === 'draw') {
+          const x = Math.min(dragStart.x, px);
+          const y = Math.min(dragStart.y, py);
+          const w = Math.abs(px - dragStart.x);
+          const h = Math.abs(py - dragStart.y);
+          state.editCropNorm = { x, y, w, h };
+        } else if (dragMode === 'move') {
+          const dx = px - dragStart.x;
+          const dy = py - dragStart.y;
+          const nx = Math.min(1 - dragOrigNorm.w, Math.max(0, dragOrigNorm.x + dx));
+          const ny = Math.min(1 - dragOrigNorm.h, Math.max(0, dragOrigNorm.y + dy));
+          state.editCropNorm = { x: nx, y: ny, w: dragOrigNorm.w, h: dragOrigNorm.h };
+        } else {
+          let left = dragOrigNorm.x;
+          let top = dragOrigNorm.y;
+          let right = dragOrigNorm.x + dragOrigNorm.w;
+          let bottom = dragOrigNorm.y + dragOrigNorm.h;
+          const minSize = 0.03;
+
+          if (dragMode.includes('w')) left = Math.min(right - minSize, px);
+          if (dragMode.includes('e')) right = Math.max(left + minSize, px);
+          if (dragMode.includes('n')) top = Math.min(bottom - minSize, py);
+          if (dragMode.includes('s')) bottom = Math.max(top + minSize, py);
+
+          state.editCropNorm = {
+            x: Math.max(0, left),
+            y: Math.max(0, top),
+            w: Math.min(1, right) - Math.max(0, left),
+            h: Math.min(1, bottom) - Math.max(0, top)
+          };
+        }
+        renderCropSelection();
+      });
+
+      els.cropOverlay.addEventListener('pointerup', (e) => {
+        if (!dragMode) return;
+        if (els.cropOverlay.hasPointerCapture(e.pointerId)) {
+          els.cropOverlay.releasePointerCapture(e.pointerId);
+        }
+        if (state.editCropNorm && (state.editCropNorm.w < 0.02 || state.editCropNorm.h < 0.02)) {
+          state.editCropNorm = null;
+          renderCropSelection();
+        }
+        dragMode = null;
+      });
+
+      function setExportProgress(label, pct) {
+        els.editProgressWrap.classList.add('show');
+        els.editProgressLabel.textContent = label;
+        const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+        els.editProgressPct.textContent = `${clamped}%`;
+        els.editProgressBar.style.width = `${clamped}%`;
+      }
+
+      function presentEditedResult(url, filename, sizeBytes, ext, isServerUrl) {
+        if (state.editOutputUrl && !state.editOutputIsServer) {
+          URL.revokeObjectURL(state.editOutputUrl);
+        }
+        state.editOutputUrl = url;
+        state.editOutputIsServer = isServerUrl;
+        state.editOutputExt = ext;
+
+        els.editResultVideo.src = url;
+        els.editResultVideo.muted = false;
+        els.editResultVideo.volume = 1;
+        els.editFilenameInput.value = filename;
+        els.editOutputMeta.textContent = `${formatBytes(sizeBytes)} • ${ext.toUpperCase()} • 🔊 Com áudio`;
+        els.editOutputCard.classList.add('show');
+        els.editOutputCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function renderBatchResults() {
+        const doneItems = state.editQueue.filter((q) => q.status === 'done' && q.resultUrl);
+        els.btnDownloadAllEdited.style.display = doneItems.length > 1 ? 'inline-flex' : 'none';
+        if (doneItems.length <= 1) {
+          els.editBatchResults.innerHTML = '';
+          return;
+        }
+        els.editBatchResults.innerHTML = '<div class="muted" style="margin-top:6px;">Todos os vídeos recortados:</div>';
+        doneItems.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'rec-item';
+          row.innerHTML = `<span>🎬 <strong>${item.resultName}</strong> <span class="muted">(${formatBytes(item.resultBytes)})</span></span>`;
+          const btn = document.createElement('button');
+          btn.className = 'btn-secondary btn-sm';
+          btn.type = 'button';
+          btn.textContent = '⬇️ Baixar';
+          btn.onclick = () => {
+            const dlUrl = item.resultIsServer ? `${item.resultUrl}&download=1` : item.resultUrl;
+            triggerUrlDownload(dlUrl, item.resultName);
+          };
+          row.appendChild(btn);
+          els.editBatchResults.appendChild(row);
+        });
+      }
+
+      function probeVideoDimensions(url) {
+        return new Promise((resolve) => {
+          const v = document.createElement('video');
+          v.preload = 'metadata';
+          v.muted = true;
+          v.onloadedmetadata = () => {
+            resolve({ w: v.videoWidth || 0, h: v.videoHeight || 0, dur: Number.isFinite(v.duration) ? v.duration : 0 });
+            v.removeAttribute('src');
+            v.load();
+          };
+          v.onerror = () => resolve({ w: 0, h: 0, dur: 0 });
+          v.src = url;
+        });
+      }
+
+      function uploadFileToServer(file, ext, labelPrefix = '') {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          state.editXhr = xhr;
+          xhr.open('POST', `/api/edit/upload?ext=${encodeURIComponent(ext)}`);
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable) {
+              setExportProgress(`${labelPrefix}Enviando vídeo...`, (ev.loaded / ev.total) * 45);
+            }
+          };
+          xhr.onload = () => {
+            state.editXhr = null;
+            try {
+              const data = JSON.parse(xhr.responseText);
+              if (xhr.status >= 200 && xhr.status < 300 && data.ok) resolve(data.tempName);
+              else reject(new Error(data.error || 'Falha no envio'));
+            } catch {
+              reject(new Error('Resposta inválida do servidor'));
+            }
+          };
+          xhr.onerror = () => {
+            state.editXhr = null;
+            reject(new Error('Erro de rede ao enviar vídeo'));
+          };
+          xhr.onabort = () => {
+            state.editXhr = null;
+            reject(new Error('CANCELLED'));
+          };
+          xhr.send(file);
+        });
+      }
+
+      async function exportItemViaServerFfmpeg(item, labelPrefix) {
+        if ((!item.videoWidth || !item.videoHeight) && item.cropNorm) {
+          const meta = await probeVideoDimensions(item.url);
+          item.videoWidth = meta.w;
+          item.videoHeight = meta.h;
+          if (!item.duration && meta.dur) item.duration = meta.dur;
+        }
+        const crop = item.cropNorm ? getRealCropPixels(item.videoWidth, item.videoHeight, item.cropNorm) : null;
+
+        let sourceName = item.serverFilename;
+        let tempName = null;
+        if (!sourceName && item.localFile) {
+          const ext = (item.name.split('.').pop() || 'mp4').toLowerCase();
+          tempName = await uploadFileToServer(item.localFile, ext, labelPrefix);
+        }
+
+        setExportProgress(`${labelPrefix}Recortando com qualidade máxima (FFmpeg)...`, 70);
+        const startSec = item.startSec || 0;
+        const endSec = item.endSec > startSec ? item.endSec : 0;
+
+        const resp = await fetch('/api/edit/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sourceName,
+            tempName,
+            startSec,
+            endSec,
+            crop,
+            label: item.name
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || 'Erro ao processar no FFmpeg');
+        }
+        item.resultUrl = data.downloadUrl;
+        item.resultName = data.filename;
+        item.resultBytes = data.bytes;
+        item.resultIsServer = true;
+        item.resultExt = 'mp4';
+        item.status = 'done';
+      }
+
+      async function exportItemViaBrowserCanvas(item, labelPrefix) {
+        if (state.editActiveId !== item.id) {
+          await new Promise((resolve) => {
+            const onReady = () => {
+              els.editVideo.removeEventListener('loadedmetadata', onReady);
+              resolve();
+            };
+            els.editVideo.addEventListener('loadedmetadata', onReady);
+            selectQueueItem(item.id);
+          });
+        }
+
+        ensureEditAudioGraph();
+        els.editVideo.pause();
+
+        const vw = els.editVideo.videoWidth;
+        const vh = els.editVideo.videoHeight;
+        const crop = item.cropNorm ? getRealCropPixels(vw, vh, item.cropNorm) : null;
+        const area = crop || { x: 0, y: 0, w: vw, h: vh };
+
+        const dur = Number.isFinite(els.editVideo.duration) ? els.editVideo.duration : 0;
+        const startSec = Math.min(dur, item.startSec || 0);
+        let endSec = item.endSec || dur;
+        if (endSec <= startSec || endSec > dur) endSec = dur;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = area.w;
+        canvas.height = area.h;
+        const ctx = canvas.getContext('2d');
+
+        if (state.editPreviewGain) {
+          state.editPreviewGain.gain.value = 0;
+        }
+
+        const canvasStream = canvas.captureStream(30);
+        const tracks = [...canvasStream.getVideoTracks()];
+        if (state.editExportDest) {
+          tracks.push(...state.editExportDest.stream.getAudioTracks());
+        }
+        const exportStream = new MediaStream(tracks);
+        const fmt = getSelectedFormat();
+        const recorder = new MediaRecorder(exportStream, {
+          mimeType: fmt.mime,
+          videoBitsPerSecond: 8000000,
+          audioBitsPerSecond: 192000
+        });
+        state.editRecorder = recorder;
+
+        const chunks = [];
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const stoppedPromise = new Promise((resolve) => {
+          recorder.onstop = resolve;
+        });
+
+        await new Promise((resolve) => {
+          const onSeeked = () => {
+            els.editVideo.removeEventListener('seeked', onSeeked);
+            resolve();
+          };
+          els.editVideo.addEventListener('seeked', onSeeked);
+          els.editVideo.currentTime = startSec;
+        });
+
+        els.editVideo.playbackRate = 1;
+        recorder.start(500);
+        await els.editVideo.play();
+
+        const totalSpan = Math.max(0.2, endSec - startSec);
+        const drawTimer = setInterval(() => {
+          ctx.drawImage(els.editVideo, area.x, area.y, area.w, area.h, 0, 0, area.w, area.h);
+          const cur = els.editVideo.currentTime || startSec;
+          const pct = totalSpan > 0 ? ((cur - startSec) / totalSpan) * 100 : 50;
+          setExportProgress(`${labelPrefix}Gravando recorte com áudio...`, pct);
+
+          if (state.editCancelRequested || (endSec > 0 && cur >= endSec) || els.editVideo.ended) {
+            clearInterval(drawTimer);
+            els.editVideo.pause();
+            if (recorder.state !== 'inactive') recorder.stop();
+          }
+        }, 33);
+
+        await stoppedPromise;
+        state.editRecorder = null;
+        els.editVideo.playbackRate = Number(els.selEditSpeed.value) || 1;
+
+        if (state.editPreviewGain) {
+          state.editPreviewGain.gain.value = state.editMuted ? 0 : 1;
+        }
+
+        if (state.editCancelRequested) {
+          throw new Error('CANCELLED');
+        }
+
+        const ext = (recorder.mimeType || fmt.mime).includes('mp4') ? 'mp4' : 'webm';
+        let blob = new Blob(chunks, { type: recorder.mimeType || fmt.mime });
+        if (ext === 'webm') {
+          blob = await patchWebmDurationBlob(blob, totalSpan * 1000);
+        }
+        const url = URL.createObjectURL(blob);
+        const base = item.name.replace(/\.[^.]+$/, '');
+        item.resultUrl = url;
+        item.resultName = `Recorte_${base}.${ext}`;
+        item.resultBytes = blob.size;
+        item.resultIsServer = false;
+        item.resultExt = ext;
+        item.status = 'done';
+      }
+
+      els.btnExportCrop.addEventListener('click', async () => {
+        if (!state.editQueue.length || state.editExporting) return;
+        saveActiveItemEdits();
+
+        const targets = state.editQueue.filter((q) => q.status !== 'done');
+        const listToProcess = targets.length > 0 ? targets : state.editQueue;
+
+        state.editExporting = true;
+        state.editCancelRequested = false;
+        els.btnExportCrop.disabled = true;
+        els.btnClearQueue.disabled = true;
+        els.editOutputCard.classList.remove('show');
+
+        let lastDone = null;
+
+        try {
+          for (let i = 0; i < listToProcess.length; i++) {
+            if (state.editCancelRequested) break;
+            const item = listToProcess[i];
+            const prefix = listToProcess.length > 1 ? `[${i + 1}/${listToProcess.length}] ` : '';
+            item.status = 'processing';
+            renderQueueList();
+            setExportProgress(`${prefix}Preparando ${item.name}...`, 10);
+
+            try {
+              if (state.serverMode && state.serverFfmpeg) {
+                await exportItemViaServerFfmpeg(item, prefix);
+              } else {
+                await exportItemViaBrowserCanvas(item, prefix);
+              }
+              lastDone = item;
+            } catch (err) {
+              if (err.message === 'CANCELLED') {
+                item.status = 'pending';
+                break;
+              }
+              item.status = 'error';
+              item.errorMsg = err.message;
+              showStatus(`Erro em "${item.name}": ${err.message}`, 'danger');
+            }
+            renderQueueList();
+          }
+
+          if (lastDone && lastDone.resultUrl) {
+            setExportProgress('Tudo pronto!', 100);
+            presentEditedResult(
+              lastDone.resultUrl,
+              lastDone.resultName,
+              lastDone.resultBytes,
+              lastDone.resultExt,
+              lastDone.resultIsServer
+            );
+            renderBatchResults();
+            if (state.serverMode) loadServerRecordingsList();
+          }
+        } finally {
+          state.editExporting = false;
+          els.btnExportCrop.disabled = state.editQueue.length === 0;
+          els.btnClearQueue.disabled = false;
+          renderQueueList();
+          setTimeout(() => {
+            if (!state.editExporting) els.editProgressWrap.classList.remove('show');
+          }, 1500);
+        }
+      });
+
+      els.btnCancelExport.addEventListener('click', () => {
+        state.editCancelRequested = true;
+        if (state.editXhr) state.editXhr.abort();
+        if (state.editRecorder && state.editRecorder.state !== 'inactive') {
+          els.editVideo.pause();
+          state.editRecorder.stop();
+        }
+      });
+
+      els.btnDownloadEdited.addEventListener('click', () => {
+        if (!state.editOutputUrl) return;
+        let name = els.editFilenameInput.value.trim() || `Recorte.${state.editOutputExt}`;
+        if (!name.endsWith(`.${state.editOutputExt}`)) {
+          name += `.${state.editOutputExt}`;
+        }
+        const dlUrl = state.editOutputIsServer ? `${state.editOutputUrl}&download=1` : state.editOutputUrl;
+        triggerUrlDownload(dlUrl, name);
+      });
+
+      els.btnDownloadAllEdited.addEventListener('click', () => {
+        const doneItems = state.editQueue.filter((q) => q.status === 'done' && q.resultUrl);
+        doneItems.forEach((item, idx) => {
+          setTimeout(() => {
+            const dlUrl = item.resultIsServer ? `${item.resultUrl}&download=1` : item.resultUrl;
+            triggerUrlDownload(dlUrl, item.resultName);
+          }, idx * 450);
+        });
+      });
+
+      // ---------- Init ----------
+      async function init() {
+        const supported = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.MediaRecorder);
+        if (!supported) {
+          els.browserWarning.classList.add('show');
+          els.btnPreview.disabled = true;
+          els.btnStart.disabled = true;
+          els.envBadge.textContent = 'Navegador incompatível';
+          els.envBadge.className = 'pill warn';
+          els.envBadge.style.display = 'inline-flex';
+          return;
+        }
+
+        if (location.protocol !== 'file:') {
+          try {
+            const resp = await fetch('/api/health', { cache: 'no-store' });
+            const data = await resp.json();
+            if (resp.ok && data.ok) {
+              state.serverMode = true;
+              state.serverFfmpeg = !!data.ffmpeg;
+            }
+          } catch {
+            // Not running on servidor_gravacao.py
+          }
+        }
+
+        if (state.serverMode) {
+          els.envBadge.textContent = '🟢 Dia Inteiro (Disco Direto)';
+          els.envBadge.className = 'pill ok';
+          els.envBadge.style.display = 'inline-flex';
+          els.selAutoSplit.value = '0';
+          els.serverRecLoader.style.display = 'flex';
+        } else if (location.protocol !== 'file:' && 'showSaveFilePicker' in window) {
+          els.diskStreamRow.style.display = 'flex';
+          els.envBadge.textContent = 'Modo Disco Direto';
+          els.envBadge.className = 'pill ok';
+          els.envBadge.style.display = 'inline-flex';
+        } else {
+          // Portable file:// mode: enable automatic 25 min / 600 MB split so browser never crashes from OOM
+          els.selAutoSplit.value = '25';
+        }
+
+        detectSupportedFormats();
+        await populateMicrophones();
+
+        state.db = await openRecoveryDB();
+        const recovered = await getRecoveryChunks();
+        if (recovered.length > 0) {
+          els.btnRecovery.style.display = 'inline-flex';
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
