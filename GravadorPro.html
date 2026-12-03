@@ -1721,6 +1721,7 @@
         timerInterval: null,
 
         fileWritable: null,
+        fileHandle: null,
         usingDirectDisk: false,
         serverMode: false,
         serverFfmpeg: false,
@@ -1838,6 +1839,158 @@
             parts.push(blob.slice(headSize));
           }
           return new Blob(parts, { type: blob.type || 'video/webm' });
+        } catch {
+          return blob;
+        }
+      }
+
+      function readAscii4(u8, off) {
+        return String.fromCharCode(u8[off], u8[off + 1], u8[off + 2], u8[off + 3]);
+      }
+
+      async function buildMp4SeekPatch(blob, durationMs) {
+        const size = blob.size;
+        if (size < 64) return null;
+
+        let pos = 0;
+        let moovStart = -1;
+        let moovSize = 0;
+        let hasMfra = false;
+        const moofEntries = [];
+
+        while (pos + 8 <= size) {
+          const hdr = new Uint8Array(await blob.slice(pos, pos + 16).arrayBuffer());
+          const hdv = new DataView(hdr.buffer);
+          let boxSize = hdv.getUint32(0, false);
+          const boxType = readAscii4(hdr, 4);
+          if (boxSize === 1 && hdr.length >= 16) {
+            boxSize = Number(hdv.getBigUint64(8, false));
+          } else if (boxSize === 0) {
+            boxSize = size - pos;
+          }
+          if (!boxSize || boxSize < 8 || pos + boxSize > size) break;
+
+          if (boxType === 'moov') {
+            moovStart = pos;
+            moovSize = boxSize;
+          } else if (boxType === 'mfra') {
+            hasMfra = true;
+          } else if (boxType === 'moof' && boxSize <= 2 * 1024 * 1024) {
+            const moofBuf = new Uint8Array(await blob.slice(pos, pos + boxSize).arrayBuffer());
+            const mdv = new DataView(moofBuf.buffer);
+            let p = 8;
+            while (p + 8 <= boxSize) {
+              const csz = mdv.getUint32(p, false);
+              const ctp = readAscii4(moofBuf, p + 4);
+              if (csz < 8 || p + csz > boxSize) break;
+              if (ctp === 'traf') {
+                let q = p + 8;
+                let tid = 0;
+                let tfdt = 0n;
+                while (q + 8 <= p + csz) {
+                  const gsz = mdv.getUint32(q, false);
+                  const gtp = readAscii4(moofBuf, q + 4);
+                  if (gsz < 8 || q + gsz > p + csz) break;
+                  if (gtp === 'tfhd' && q + 16 <= p + csz) {
+                    tid = mdv.getUint32(q + 12, false);
+                  } else if (gtp === 'tfdt' && q + 16 <= p + csz) {
+                    const ver = moofBuf[q + 8];
+                    tfdt = ver === 1 && q + 20 <= p + csz
+                      ? mdv.getBigUint64(q + 12, false)
+                      : BigInt(mdv.getUint32(q + 12, false));
+                  }
+                  q += gsz;
+                }
+                if (tid === 1) {
+                  moofEntries.push({ time: tfdt, offset: BigInt(pos) });
+                }
+              }
+              p += csz;
+            }
+          }
+          pos += boxSize;
+        }
+
+        if (moovStart === -1 || moofEntries.length === 0) return null;
+
+        // Locate mvhd inside moov to write exact duration
+        let mvhdDurPos = -1;
+        let durBytes = null;
+        const moovBuf = new Uint8Array(await blob.slice(moovStart, moovStart + moovSize).arrayBuffer());
+        const mvDv = new DataView(moovBuf.buffer);
+        let mp = 8;
+        while (mp + 8 <= moovSize) {
+          const csz = mvDv.getUint32(mp, false);
+          const ctp = readAscii4(moovBuf, mp + 4);
+          if (csz < 8 || mp + csz > moovSize) break;
+          if (ctp === 'mvhd' && csz >= 32) {
+            const ver = moovBuf[mp + 8];
+            const safeMs = Math.max(100, durationMs || 100);
+            if (ver === 1 && csz >= 40) {
+              const ts = mvDv.getUint32(mp + 28, false) || 1000;
+              mvhdDurPos = moovStart + mp + 32;
+              durBytes = new Uint8Array(8);
+              new DataView(durBytes.buffer).setBigUint64(0, BigInt(Math.round((safeMs * ts) / 1000)), false);
+            } else {
+              const ts = mvDv.getUint32(mp + 20, false) || 1000;
+              mvhdDurPos = moovStart + mp + 24;
+              durBytes = new Uint8Array(4);
+              new DataView(durBytes.buffer).setUint32(0, Math.round((safeMs * ts) / 1000), false);
+            }
+            break;
+          }
+          mp += csz;
+        }
+
+        let mfraBytes = null;
+        if (!hasMfra && moofEntries.length > 0) {
+          const tfraSize = 24 + moofEntries.length * 19;
+          const mfroSize = 16;
+          const mfraSize = 8 + tfraSize + mfroSize;
+          mfraBytes = new Uint8Array(mfraSize);
+          const fd = new DataView(mfraBytes.buffer);
+          let w = 0;
+          fd.setUint32(w, mfraSize, false); w += 4;
+          mfraBytes.set([0x6d, 0x66, 0x72, 0x61], w); w += 4; // 'mfra'
+          fd.setUint32(w, tfraSize, false); w += 4;
+          mfraBytes.set([0x74, 0x66, 0x72, 0x61], w); w += 4; // 'tfra'
+          fd.setUint32(w, 0x01000000, false); w += 4; // version=1, flags=0
+          fd.setUint32(w, 1, false); w += 4; // track_ID = 1
+          fd.setUint32(w, 0, false); w += 4; // length_size_of_* = 0 (1 byte each)
+          fd.setUint32(w, moofEntries.length, false); w += 4;
+          for (const e of moofEntries) {
+            fd.setBigUint64(w, e.time, false); w += 8;
+            fd.setBigUint64(w, e.offset, false); w += 8;
+            mfraBytes[w++] = 1;
+            mfraBytes[w++] = 1;
+            mfraBytes[w++] = 1;
+          }
+          fd.setUint32(w, mfroSize, false); w += 4;
+          mfraBytes.set([0x6d, 0x66, 0x72, 0x6f], w); w += 4; // 'mfro'
+          fd.setUint32(w, 0, false); w += 4;
+          fd.setUint32(w, mfraSize, false);
+        }
+
+        return { mvhdDurPos, durBytes, mfraBytes, moovStart, moovSize };
+      }
+
+      async function patchMp4SeekableBlob(blob, durationMs) {
+        if (!blob || (blob.type && !blob.type.includes('mp4'))) return blob;
+        try {
+          const patch = await buildMp4SeekPatch(blob, durationMs);
+          if (!patch) return blob;
+          const parts = [];
+          if (patch.mvhdDurPos >= 0 && patch.durBytes) {
+            parts.push(blob.slice(0, patch.mvhdDurPos));
+            parts.push(patch.durBytes);
+            parts.push(blob.slice(patch.mvhdDurPos + patch.durBytes.length));
+          } else {
+            parts.push(blob);
+          }
+          if (patch.mfraBytes) {
+            parts.push(patch.mfraBytes);
+          }
+          return new Blob(parts, { type: blob.type || 'video/mp4' });
         } catch {
           return blob;
         }
@@ -2395,6 +2548,7 @@
 
       async function prepareDirectDiskWriter(fmt) {
         state.fileWritable = null;
+        state.fileHandle = null;
         state.usingDirectDisk = false;
         state.serverSessionId = null;
         state.serverSavePath = '';
@@ -2436,6 +2590,7 @@
               }
             ]
           });
+          state.fileHandle = handle;
           state.fileWritable = await handle.createWritable();
           state.usingDirectDisk = true;
           return true;
@@ -2532,15 +2687,35 @@
         }
 
         if (state.usingDirectDisk && state.fileWritable) {
+          const activeMs = state.isPaused
+            ? state.accumulatedMs
+            : state.accumulatedMs + Math.max(0, Date.now() - state.startTimestamp);
+          const segDurationMs = Math.max(200, activeMs - state.segmentStartMs);
           try {
             await state.writeQueue;
             await state.fileWritable.close();
+            if (state.currentExt === 'mp4' && state.fileHandle) {
+              showStatus('⏳ Ajustando índice do MP4 para liberar avanço...', 'info');
+              const diskFile = await state.fileHandle.getFile();
+              const patch = await buildMp4SeekPatch(diskFile, segDurationMs);
+              if (patch && (patch.durBytes || patch.mfraBytes)) {
+                const rw = await state.fileHandle.createWritable({ keepExistingData: true });
+                if (patch.mvhdDurPos >= 0 && patch.durBytes) {
+                  await rw.write({ type: 'write', position: patch.mvhdDurPos, data: patch.durBytes });
+                }
+                if (patch.mfraBytes) {
+                  await rw.write({ type: 'write', position: diskFile.size, data: patch.mfraBytes });
+                }
+                await rw.close();
+              }
+            }
           } catch {
-            // ignore close error
+            // ignore close/patch error; main recording is already flushed
           }
           state.fileWritable = null;
+          state.fileHandle = null;
           state.usingDirectDisk = false;
-          showStatus('✅ Gravação salva diretamente no arquivo escolhido no seu disco!', 'ok');
+          showStatus('✅ Gravação salva diretamente no seu disco com avanço liberado!', 'ok');
           if (!pendingSplitRestart) {
             finalizeStopUi();
           }
@@ -2554,7 +2729,9 @@
           ? state.accumulatedMs
           : state.accumulatedMs + Math.max(0, Date.now() - state.startTimestamp);
         const segDurationMs = Math.max(200, activeMs - state.segmentStartMs);
-        if (state.currentExt === 'webm' && segDurationMs > 0) {
+        if (state.currentExt === 'mp4' && segDurationMs > 0) {
+          blob = await patchMp4SeekableBlob(blob, segDurationMs);
+        } else if (state.currentExt === 'webm' && segDurationMs > 0) {
           blob = await patchWebmDurationBlob(blob, segDurationMs);
         }
 
@@ -3852,7 +4029,9 @@
 
         const ext = (recorder.mimeType || fmt.mime).includes('mp4') ? 'mp4' : 'webm';
         let blob = new Blob(chunks, { type: recorder.mimeType || fmt.mime });
-        if (ext === 'webm') {
+        if (ext === 'mp4') {
+          blob = await patchMp4SeekableBlob(blob, totalSpan * 1000);
+        } else if (ext === 'webm') {
           blob = await patchWebmDurationBlob(blob, totalSpan * 1000);
         }
         const url = URL.createObjectURL(blob);
