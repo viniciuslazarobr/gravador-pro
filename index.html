@@ -1905,8 +1905,20 @@
       function detectSupportedFormats() {
         const candidates = [
           {
+            id: 'mp4_h264',
+            label: 'MP4 (H.264 + AAC) — Avança livremente e abre em qualquer lugar (Recomendado)',
+            mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+            ext: 'mp4'
+          },
+          {
+            id: 'mp4_plain',
+            label: 'MP4 (Padrão do Navegador) — Compatível com Windows/Mac/WhatsApp',
+            mime: 'video/mp4',
+            ext: 'mp4'
+          },
+          {
             id: 'webm_vp9',
-            label: 'WebM (VP9 + Opus) — Melhor áudio e nitidez (Recomendado)',
+            label: 'WebM (VP9 + Opus) — Alternativa de alta nitidez',
             mime: 'video/webm;codecs=vp9,opus',
             ext: 'webm'
           },
@@ -1915,12 +1927,6 @@
             label: 'WebM (H.264 + Opus) — Leve e rápido',
             mime: 'video/webm;codecs=h264,opus',
             ext: 'webm'
-          },
-          {
-            id: 'mp4_h264',
-            label: 'MP4 (H.264 + AAC) — Para WhatsApp/Celular',
-            mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-            ext: 'mp4'
           },
           {
             id: 'webm_vp8',
